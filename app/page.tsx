@@ -86,7 +86,7 @@ export default function HomePage() {
       <section className="w-full max-w-md overflow-hidden rounded-3xl border border-gray-6 bg-gray-2 shadow-lg">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-3">
           <Image
-            src="/brand/isla-solar.webp"
+            src="/brand/isla-solar-preview.png"
             alt="Vista previa de Isla Solar"
             fill
             sizes="(max-width: 768px) 100vw, 448px"
