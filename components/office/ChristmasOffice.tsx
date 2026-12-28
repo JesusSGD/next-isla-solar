@@ -17,7 +17,6 @@ import {
   PaperPlaneIcon,
   HandIcon,
   ColorWheelIcon,
-  StarIcon,
   MinusIcon,
   PlusIcon,
   PersonIcon,
@@ -37,7 +36,6 @@ const COPY: Record<string, string> = {
   hint: "Arrastra para explorar · Toca para caminar o sentarte",
   fit: "Ver toda la isla",
   throw: "Lanzar mandarina (Espacio)",
-  snow: "Nieve",
   wave: "Saludar",
   dance: "Bailar",
   stop: "Parar",
@@ -178,7 +176,6 @@ export function ChristmasOffice({
   const [notice, setNotice] = useState("");
   const [muted, setMuted] = useState<string[]>([]);
   const [reduced, setReduced] = useState(false);
-  const [snow, setSnow] = useState(true);
   const [peopleOpen, setPeopleOpen] = useState(false);
   const peopleRef = useRef<HTMLDivElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -362,7 +359,6 @@ export function ChristmasOffice({
               {...snapshot}
               phase={phase}
               me={me}
-              snow={snow}
               reduced={reduced}
               labels={labels}
               move={(move) => send({ move })}
@@ -489,18 +485,6 @@ export function ChristmasOffice({
         >
           <EnterFullScreenIcon className="icon" />
         </button>
-        {!reduced && (
-          <button
-            type="button"
-            className={iconPillBtn}
-            aria-label={COPY.snow}
-            title={COPY.snow}
-            aria-pressed={snow}
-            onClick={() => setSnow(!snow)}
-          >
-            <StarIcon className="icon" />
-          </button>
-        )}
       </div>
 
       <div className={styles.footer}>

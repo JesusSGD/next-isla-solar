@@ -35,7 +35,6 @@ import { buildIsland, type Block } from "./scenery";
 
 const lightColors = {
   ring: "#88ffea",
-  tree: "#ffc13a",
   hearth: "#ff7624",
   tile: "#bfffea",
 };
@@ -94,8 +93,6 @@ function costume(color: string) {
     [0, 0.65, 0.29, 0.22, 0.14, 0.08, brass],
     [0, 0.94, 0.26, 0.41, 0.29, 0.065, color],
     [0, 0.98, 0.303, 0.23, 0.045, 0.02, cyan],
-    [0, 1.18, 0, 0.79, 0.16, 0.62, "#e54b45"],
-    [0.27, 1, 0.32, 0.12, 0.32, 0.09, "#d4304a"],
     [0, 0.98, -0.36, 0.64, 0.71, 0.38, dark],
     [0, 0.96, -0.5, 0.54, 0.55, 0.23, color],
   ];
@@ -142,7 +139,6 @@ type Props = Snapshot & {
   phase: SitePhase;
   fallback: string;
   me: string;
-  snow: boolean;
   reduced: boolean;
   move: (tile: Tile) => void;
   zoom: number;
@@ -257,55 +253,15 @@ function Avatar({ player, settings }: { player: Player; settings: Props }) {
   );
 }
 
-function Weather({ snow, reduced }: { snow: boolean; reduced: boolean }) {
-  const flakes = useRef<THREE.Points>(null);
+function Weather({ reduced }: { reduced: boolean }) {
   const flame = useRef<THREE.Group>(null);
-  const points = useMemo(
-    () =>
-      Float32Array.from({ length: 1350 }, (_, i) =>
-        i % 3 === 1
-          ? (i * 17.7) % 12
-          : ((Math.sin(i * 153.9) * 772) % 20) + center,
-      ),
-    [],
-  );
   useFrame(({ clock }) => {
     if (reduced) return;
     const t = clock.elapsedTime;
-    if (flakes.current) {
-      const attribute = flakes.current.geometry.getAttribute("position");
-      for (let i = 0; i < attribute.count; i++)
-        attribute.setY(
-          i,
-          12 - ((i * 17.7 + t * (0.58 + (i % 7) * 0.064)) % 12),
-        );
-      attribute.needsUpdate = true;
-      flakes.current.position.x = 0.3 * Math.sin(t);
-    }
     flame.current!.scale.y = 1 + 0.14 * Math.sin(t * 11);
   });
   return (
     <>
-      {snow && !reduced && (
-        <points ref={flakes} frustumCulled={false}>
-          <bufferGeometry>
-            <bufferAttribute attach="attributes-position" args={[points, 3]} />
-          </bufferGeometry>
-          <pointsMaterial
-            color={cream}
-            size={2.2}
-            sizeAttenuation={false}
-            transparent
-            opacity={0.82}
-          />
-        </points>
-      )}
-      <pointLight
-        position={[10.71, 3, 2.9]}
-        intensity={6}
-        color={lightColors.tree}
-        distance={6}
-      />
       <pointLight
         position={[18.9, 1.1, 3.28]}
         intensity={19}
@@ -475,7 +431,7 @@ export default function Scene(props: Props) {
       <Cubes parts={glass} material={glazing} />
       <Power reduced={props.reduced} />
       <Beacon />
-      <Weather snow={props.snow} reduced={props.reduced} />
+      <Weather reduced={props.reduced} />
       <Floor move={props.move} />
       {props.players.map(
         (player) =>

@@ -46,7 +46,7 @@ export function HelmetScreen({ src }: { src?: string }) {
 }
 
 export function Beacon() {
-  const logo = useDisplay("/brand/somos-gente-digital.png");
+  const logo = useDisplay("/brand/iagency-logo.png");
   return (
     <group position={[14, 3.11, 1.1]} rotation={[0, 0.4, 0]} scale={1.24}>
       <mesh castShadow>
@@ -55,12 +55,12 @@ export function Beacon() {
       </mesh>
       <mesh position={[0, 0, 0.161]}>
         <boxGeometry args={[3.29, 2.22, 0.045]} />
-        <meshBasicMaterial color={0x4015ca} />
+        <meshBasicMaterial color={0x000000} />
       </mesh>
       {logo && (
         <mesh position={[0, 0, 0.19]}>
-          <planeGeometry args={[3.32, 3.32]} />
-          <meshBasicMaterial transparent map={logo} depthWrite={false} />
+          <planeGeometry args={[3.2, 1.68]} />
+          <meshBasicMaterial map={logo} toneMapped={false} />
         </mesh>
       )}
     </group>

@@ -107,95 +107,6 @@ export function buildIsland() {
 
   helper(5.1, 20.2);
   helper(21.04, 5.13);
-  function christmas() {
-    const { box, glow } = offset(8.16, 0.28);
-    function gift(x: number, z: number, s: number, c: string, ribbon: string) {
-      box(x, s * 0.46, z, s, s * 0.86, s, c);
-      box(x, s * 0.85, z, s * 1.07, s * 0.15, s * 1.07, c);
-      box(x, s * 0.49, z, s * 0.18, s * 0.94, s * 1.08, ribbon);
-      box(x, s * 0.49, z, s * 1.08, s * 0.94, s * 0.18, ribbon);
-      for (const n of [-1, 1])
-        box(
-          x + n * s * 0.13,
-          s,
-          z,
-          0.23 * s,
-          0.19 * s,
-          0.18 * s,
-          ribbon,
-          n * 0.45,
-        );
-    }
-
-    box(1.45, 0.7, 1.13, 0.55, 1.4, 0.55, espresso);
-    for (let i = 0; i < 13; i++) {
-      const radius = 1.66 - i * 0.102 - (i % 4) * 0.105;
-      const y = 1 + i * 0.315;
-      for (const angle of [0, Math.PI / 4]) {
-        box(
-          1.45,
-          y,
-          1.13,
-          radius * 1.81,
-          0.42,
-          radius * 1.81,
-          ["#0a4d40", "#116449", "#167958", "#279161"][i % 4],
-          angle,
-        );
-        if (i % 4 === 3)
-          box(
-            1.45,
-            y + 0.22,
-            1.13,
-            radius * 1.66,
-            0.083,
-            radius * 1.66,
-            snow,
-            angle,
-          );
-      }
-      for (let k = 0; k < 8; k++) {
-        const theta = (k * Math.PI) / 4 + i * 0.39;
-        const x = 1.45 + Math.sin(theta) * radius * 1.25;
-        const z = 1.13 + Math.cos(theta) * radius * 1.25;
-        if (x < -0.2 || z < -0.2) continue;
-        if (k % 2 === 0)
-          glow(x, y + 0.04, z, 0.15, 0.15, 0.15, bulbs[(i + k) % 5]);
-        else
-          box(x, y, z, 0.23, 0.23, 0.23, [red, gold, mint][(i + k) % 3], theta);
-      }
-    }
-    const star = [
-      "0001000",
-      "0011100",
-      "1111111",
-      "0111110",
-      "0011100",
-      "0110110",
-      "0100010",
-    ];
-    star.forEach((row, j) =>
-      [...row].forEach((bit, i) => {
-        if (bit === "1")
-          glow(
-            1.45 + (i - 3) * 0.098,
-            5.84 - j * 0.138,
-            1.13 - (i - 3) * 0.098,
-            0.145,
-            0.146,
-            0.14,
-            "#ffdc5a",
-            Math.PI / 4,
-          );
-      }),
-    );
-    gift(0.27, 2.47, 0.64, red, cream);
-    gift(1.06, 2.68, 0.74, "#644bd6", gold);
-    gift(2.38, 2.2, 0.91, red, gold);
-    gift(3.15, 1.89, 0.53, mint, cream);
-    gift(3.33, 0.79, 0.75, gold, red);
-  }
-  christmas();
   function fireplace() {
     const { box } = offset(8, 1.5);
     box(10.87, 1.68, 0.16, 3.33, 3.36, 0.92, "#ae5245");
@@ -215,23 +126,6 @@ export function buildIsland() {
     box(10.87, 2.02, 0.49, 3.74, 0.26, 1.74, espresso);
     box(10.87, 2.22, 0.49, 3.6, 0.16, 1.58, cream);
     box(10.87, 0.12, 1.05, 3.62, 0.2, 1.29, "#754243");
-    for (let i = 0; i < 16; i++) {
-      const angle = (Math.PI * i) / 8;
-      box(
-        10.87 + 0.49 * Math.sin(angle),
-        2.88 + 0.49 * Math.cos(angle),
-        0.74,
-        0.25,
-        0.26,
-        0.24,
-        i % 3 ? fir : red,
-      );
-    }
-    for (const x of [9.86, 11.88]) {
-      box(x, 1.7, 1.41, 0.28, 0.54, 0.19, red);
-      box(x + 0.08, 1.48, 1.41, 0.45, 0.21, 0.2, red);
-      box(x, 1.95, 1.41, 0.34, 0.18, 0.21, cream);
-    }
     for (const i of [-1, 0, 1])
       box(10.87 + i * 0.43, 0.36, 1.28, 0.28, 0.29, 0.74, espresso, 0.3);
   }
@@ -380,25 +274,11 @@ export function buildIsland() {
       paver(3.3, 0.19, 0.2, 0.04, gold);
     }
   }
-  function snowman() {
-    const { box } = offset(1.8, 6.06);
-    box(1.63, 0.61, 13.49, 1.24, 1.24, 1.24, snow);
-    box(1.63, 1.68, 13.49, 0.95, 0.95, 0.95, snow);
-    box(1.63, 1.2, 13.49, 1.25, 0.21, 1.25, red);
-    for (const i of [-1, 1])
-      box(1.63 + i * 0.21, 1.82, 13.98, 0.11, 0.11, 0.075, ink);
-    box(1.63, 1.66, 14.1, 0.16, 0.16, 0.41, "#ff802d");
-    box(1.63, 2.21, 13.49, 1.21, 0.13, 1.21, ink);
-    box(1.63, 2.49, 13.49, 0.77, 0.56, 0.77, ink);
-    box(1.63, 2.37, 13.49, 0.79, 0.14, 0.79, red);
-  }
-  snowman();
   function firTree(x: number, z: number) {
     const { box } = offset(x - 13.025, z - 11.987);
     for (let i = 0; i < 4; i++) {
       const size = 1.56 - i * 0.31;
       box(13.025, 0.61 + i * 0.53, 11.987, size, 0.61, size, fir, 0.4);
-      box(13.025, 0.93 + i * 0.53, 11.987, size, 0.12, size, snow, 0.4);
     }
   }
   firTree(20.47, 21.16);
