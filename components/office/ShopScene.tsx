@@ -943,11 +943,11 @@ function FlagshipStoreWorld({
         }}
       >
         <mesh receiveShadow>
-          <boxGeometry args={[2.1, 0.05, 1.05]} />
+          <boxGeometry args={[0.96, 0.05, 0.96]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
         <mesh position={[0, 0.03, 0]}>
-          <boxGeometry args={[1.8, 0.015, 0.78]} />
+          <boxGeometry args={[0.74, 0.015, 0.74]} />
           <meshLambertMaterial color="#38bdf8" />
         </mesh>
       </group>

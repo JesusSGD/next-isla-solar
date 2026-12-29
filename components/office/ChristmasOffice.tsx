@@ -399,7 +399,7 @@ export function ChristmasOffice({
     // Prevent Scene remount from immediately re-triggering SHOP_DOOR before step-out completes
     shopCooldownUntilRef.current = Date.now() + 2500;
     setInShop(false);
-    void send({ move: { x: SHOP_DOOR.x + 1, z: SHOP_DOOR.z } });
+    void send({ move: { x: SHOP_DOOR.x + 2, z: SHOP_DOOR.z } });
   }
 
   if (inShop) {
