@@ -789,13 +789,11 @@ function FlagshipStoreWorld({
           <boxGeometry args={[2.92, 0.1, 1.52]} />
           <meshLambertMaterial color="#ffffff" />
         </mesh>
-        {/* 3 white stripes on counter front */}
-        {[-0.35, 0, 0.35].map((dx) => (
-          <mesh key={dx} position={[dx, 0.56, 0.72]}>
-            <boxGeometry args={[0.12, 0.78, 0.03]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-        ))}
+        {/* Single clean white accent stripe on counter front */}
+        <mesh position={[0, 0.56, 0.72]}>
+          <boxGeometry args={[0.16, 0.78, 0.03]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
         {/* Dual sleek POS terminals */}
         {[-0.65, 0.45].map((dx) => (
           <group key={dx} position={[dx, 1.38, -0.05]}>
