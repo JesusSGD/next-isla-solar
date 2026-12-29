@@ -48,11 +48,15 @@ export async function POST(request: Request) {
   const backend = getAmplifyBackendConfig();
   if (backend) {
     try {
+      const origin =
+        process.env.AMPLIFY_APP_URL || "https://next-isla-solar.amplify.app";
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
+        Origin: origin,
       };
       if (backend.publishableKey) {
         headers["x-api-key"] = backend.publishableKey;
+        headers["apikey"] = backend.publishableKey;
       }
       const res = await fetch(
         `${backend.url}/auth/email-otp/send-verification-otp`,
