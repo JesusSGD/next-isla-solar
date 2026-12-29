@@ -41,10 +41,6 @@ export function buildIsland() {
     return { box: shift(box), glow: shift(glow) };
   }
   garden(box, glow);
-  for (const x of [13.05, 14.95]) {
-    box(x, 1.24, 1.1 - (x - 14) * 0.42, 0.16, 2.48, 0.16, espresso);
-    box(x, 0.31, 1.1 - (x - 14) * 0.42, 0.56, 0.62, 0.56, cream);
-  }
   for (const left of [true, false]) {
     for (let i = 0; i <= 96; i++) {
       const u = i / 6;
@@ -385,10 +381,7 @@ export function buildIsland() {
         i % 2 === 0 ? "#181a22" : "#ffffff",
       );
     }
-    // Illuminated roof signboard facing +X (toward camera)
-    box(4.2, 4.05, 23.1, 0.22, 0.72, 3.4, "#111318");
-    glow(4.33, 4.05, 23.1, 0.05, 0.5, 3.05, "#ffe047");
-    // Double glass door frame at z = 23.1
+    // Double glass door frame at z = 23.1 (logo signboard mounted by BoutiqueLogoSign)
     box(4.12, 1.35, 23.1, 0.16, 2.3, 1.65, "#2b2f3a");
     glow(4.22, 1.35, 23.1, 0.05, 2.05, 1.4, "#fff6d6");
     // Welcome mat at SHOP_DOOR (5, 23)

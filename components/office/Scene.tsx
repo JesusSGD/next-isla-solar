@@ -31,7 +31,7 @@ import type { SitePhase } from "@/utils/sgd-phase";
 import { AvatarMesh } from "./AvatarMesh";
 import { Mandarin } from "./Mandarin";
 import { Power } from "./Power";
-import { Beacon } from "./Screens";
+import { BoutiqueLogoSign, ProductionSet } from "./Screens";
 import { IslandLighting } from "./IslandLighting";
 import { buildIsland, type Block } from "./scenery";
 
@@ -402,7 +402,8 @@ export default function Scene(props: Props) {
       <Cubes parts={lights} material={bright} />
       <Cubes parts={glass} material={glazing} />
       <Power reduced={props.reduced} />
-      <Beacon />
+      <ProductionSet />
+      <BoutiqueLogoSign />
       <Weather reduced={props.reduced} />
       <Floor move={props.move} onEnterShop={props.onEnterShop} />
       {props.players.map(
