@@ -14,7 +14,7 @@ function Turntable({ avatar }: { avatar: AvatarConfig }) {
     }
   });
   return (
-    <group ref={group} position={[0, -1.08, 0]} scale={1.18}>
+    <group ref={group} position={[0, -1.16, 0]} scale={0.96}>
       <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.72, 28]} />
         <meshBasicMaterial color="#1f2a38" transparent opacity={0.18} />
@@ -28,7 +28,7 @@ export function AvatarPreview({ avatar }: { avatar: AvatarConfig }) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [0, 0.45, 3.85], fov: 36 }}
+      camera={{ position: [0, 0.12, 4.45], fov: 36 }}
       gl={{ antialias: true, alpha: true }}
     >
       <hemisphereLight color="#fffdf5" groundColor="#f7d6a8" intensity={1.7} />

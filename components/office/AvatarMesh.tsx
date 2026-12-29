@@ -14,20 +14,28 @@ function Eyes({ style }: { style: EyeStyleId }) {
   const white = "#ffffff";
 
   return (
-    <group position={[0, 0.02, 0.36]}>
+    <group position={[0, 0.02, 0.355]}>
       {[-1, 1].map((side) => {
-        const x = side * 0.14;
+        const x = side * 0.135;
+        // Horizontal slightly arched eyebrows (capsule defaults to Y axis, so rotate Z by PI/2)
+        const brow = (
+          <mesh
+            position={[0, 0.095, -0.012]}
+            rotation={[0, 0, Math.PI / 2 + side * -0.14]}
+          >
+            <capsuleGeometry args={[0.013, 0.065, 4, 8]} />
+            <meshBasicMaterial color={dark} />
+          </mesh>
+        );
+
         if (style === "happy") {
           return (
             <group key={side} position={[x, 0, 0]}>
-              <mesh rotation={[0, 0, Math.PI * 0.12 * -side]}>
-                <torusGeometry args={[0.055, 0.016, 8, 14, Math.PI]} />
+              <mesh position={[0, -0.015, 0.005]} rotation={[0, 0, 0]}>
+                <torusGeometry args={[0.048, 0.015, 8, 16, Math.PI]} />
                 <meshBasicMaterial color={dark} />
               </mesh>
-              <mesh position={[0, 0.09, -0.01]} rotation={[0, 0, side * -0.1]}>
-                <capsuleGeometry args={[0.012, 0.06, 4, 8]} />
-                <meshBasicMaterial color={dark} />
-              </mesh>
+              {brow}
             </group>
           );
         }
@@ -35,14 +43,15 @@ function Eyes({ style }: { style: EyeStyleId }) {
         if (style === "sleepy") {
           return (
             <group key={side} position={[x, 0, 0]}>
-              <mesh scale={[1.15, 0.55, 0.6]}>
-                <sphereGeometry args={[0.052, 12, 10]} />
+              <mesh scale={[1.1, 0.52, 0.55]}>
+                <sphereGeometry args={[0.048, 12, 10]} />
                 <meshBasicMaterial color={dark} />
               </mesh>
-              <mesh position={[0, 0.045, 0.02]}>
-                <boxGeometry args={[0.12, 0.024, 0.03]} />
+              <mesh position={[0, 0.032, 0.016]}>
+                <boxGeometry args={[0.11, 0.022, 0.022]} />
                 <meshBasicMaterial color={dark} />
               </mesh>
+              {brow}
             </group>
           );
         }
@@ -50,22 +59,19 @@ function Eyes({ style }: { style: EyeStyleId }) {
         if (style === "sparkle") {
           return (
             <group key={side} position={[x, 0, 0]}>
-              <mesh scale={[1, 1.2, 0.6]}>
-                <sphereGeometry args={[0.062, 14, 12]} />
+              <mesh scale={[0.96, 1.15, 0.55]}>
+                <sphereGeometry args={[0.056, 14, 12]} />
                 <meshBasicMaterial color={dark} />
               </mesh>
-              <mesh position={[0.02, 0.025, 0.036]}>
-                <sphereGeometry args={[0.022, 10, 10]} />
+              <mesh position={[0.018, 0.022, 0.03]}>
+                <sphereGeometry args={[0.02, 10, 10]} />
                 <meshBasicMaterial color={white} />
               </mesh>
-              <mesh position={[-0.018, -0.02, 0.034]}>
-                <sphereGeometry args={[0.011, 8, 8]} />
+              <mesh position={[-0.016, -0.018, 0.028]}>
+                <sphereGeometry args={[0.01, 8, 8]} />
                 <meshBasicMaterial color={white} />
               </mesh>
-              <mesh position={[0, 0.1, -0.01]} rotation={[0, 0, side * -0.14]}>
-                <capsuleGeometry args={[0.011, 0.065, 4, 8]} />
-                <meshBasicMaterial color={dark} />
-              </mesh>
+              {brow}
             </group>
           );
         }
@@ -73,21 +79,18 @@ function Eyes({ style }: { style: EyeStyleId }) {
         // classic & glasses
         return (
           <group key={side} position={[x, 0, 0]}>
-            <mesh scale={[0.92, 1.08, 0.6]}>
-              <sphereGeometry args={[0.05, 12, 10]} />
+            <mesh scale={[0.9, 1.05, 0.55]}>
+              <sphereGeometry args={[0.046, 12, 10]} />
               <meshBasicMaterial color={dark} />
             </mesh>
-            <mesh position={[0.016, 0.018, 0.03]}>
-              <sphereGeometry args={[0.014, 8, 8]} />
+            <mesh position={[0.014, 0.016, 0.025]}>
+              <sphereGeometry args={[0.013, 8, 8]} />
               <meshBasicMaterial color={white} />
             </mesh>
-            <mesh position={[0, 0.09, -0.01]} rotation={[0, 0, side * -0.08]}>
-              <capsuleGeometry args={[0.012, 0.06, 4, 8]} />
-              <meshBasicMaterial color={dark} />
-            </mesh>
+            {brow}
             {style === "glasses" && (
-              <mesh position={[0, -0.004, 0.035]}>
-                <torusGeometry args={[0.088, 0.014, 8, 18]} />
+              <mesh position={[0, -0.004, 0.032]}>
+                <torusGeometry args={[0.082, 0.013, 8, 20]} />
                 <meshLambertMaterial color="#2a2835" />
               </mesh>
             )}
@@ -95,12 +98,40 @@ function Eyes({ style }: { style: EyeStyleId }) {
         );
       })}
       {style === "glasses" && (
-        <mesh position={[0, 0.005, 0.035]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.012, 0.012, 0.11, 8]} />
+        <mesh position={[0, 0.002, 0.032]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.011, 0.011, 0.105, 8]} />
           <meshLambertMaterial color="#2a2835" />
         </mesh>
       )}
     </group>
+  );
+}
+
+/**
+ * Snug scalp dome matching the head ellipsoid ([0.96, 1.06, 0.92] * 0.40).
+ * In Three.js right-handed coords (+Z front, +Y up), NEGATIVE X rotation tilts
+ * the +Y pole BACKWARD (-Z), keeping the front hairline high above the eyebrows
+ * while covering the back of the head.
+ */
+function ScalpBase({
+  color,
+  tilt = -0.52,
+  coverage = Math.PI * 0.5,
+}: {
+  color: string;
+  tilt?: number;
+  coverage?: number;
+}) {
+  return (
+    <mesh
+      position={[0, 0.03, -0.02]}
+      rotation={[tilt, 0, 0]}
+      scale={[1.03, 1.12, 0.99]}
+      castShadow
+    >
+      <sphereGeometry args={[0.405, 22, 18, 0, Math.PI * 2, 0, coverage]} />
+      <meshLambertMaterial color={color} />
+    </mesh>
   );
 }
 
@@ -110,14 +141,29 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "short") {
     return (
       <group>
-        <mesh position={[0, 0.14, -0.02]} scale={[1.04, 0.85, 1.03]} castShadow>
-          <sphereGeometry args={[0.42, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+        <ScalpBase color={color} tilt={-0.52} coverage={Math.PI * 0.5} />
+        {/* Soft natural hairline ridge well above eyebrows */}
+        <mesh
+          position={[0, 0.34, 0.16]}
+          rotation={[-0.25, 0, 0]}
+          scale={[1.1, 0.34, 0.52]}
+          castShadow
+        >
+          <sphereGeometry args={[0.23, 16, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
-        <mesh position={[0, 0.34, 0.18]} rotation={[0.25, 0, 0]} scale={[1.1, 0.48, 0.65]} castShadow>
-          <sphereGeometry args={[0.28, 14, 10]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
+        {/* Tidy sideburns */}
+        {[-1, 1].map((s) => (
+          <mesh
+            key={s}
+            position={[s * 0.36, 0.08, -0.02]}
+            scale={[0.4, 0.8, 0.55]}
+            castShadow
+          >
+            <capsuleGeometry args={[0.08, 0.12, 6, 10]} />
+            <meshLambertMaterial color={color} />
+          </mesh>
+        ))}
       </group>
     );
   }
@@ -125,16 +171,24 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "side") {
     return (
       <group>
-        <mesh position={[0, 0.14, -0.03]} scale={[1.06, 0.88, 1.04]} castShadow>
-          <sphereGeometry args={[0.42, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.65]} />
+        <ScalpBase color={color} tilt={-0.48} coverage={Math.PI * 0.5} />
+        {/* Side-swept bangs resting cleanly on the upper forehead */}
+        <mesh
+          position={[-0.08, 0.31, 0.2]}
+          rotation={[-0.2, 0.18, -0.24]}
+          scale={[1.18, 0.34, 0.46]}
+          castShadow
+        >
+          <sphereGeometry args={[0.22, 16, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
-        <mesh position={[-0.1, 0.29, 0.25]} rotation={[0.2, 0.2, -0.25]} scale={[1.2, 0.55, 0.7]} castShadow>
-          <sphereGeometry args={[0.26, 14, 12]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-        <mesh position={[0.22, 0.18, 0.18]} rotation={[0, 0, -0.3]} scale={[0.6, 0.9, 0.6]} castShadow>
-          <sphereGeometry args={[0.2, 12, 10]} />
+        <mesh
+          position={[0.21, 0.27, 0.14]}
+          rotation={[-0.1, -0.25, -0.28]}
+          scale={[0.58, 0.65, 0.46]}
+          castShadow
+        >
+          <sphereGeometry args={[0.16, 14, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
       </group>
@@ -143,23 +197,24 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
 
   if (style === "curly") {
     const puffs: [number, number, number, number][] = [
-      [0, 0.44, 0.04, 0.22],
-      [-0.24, 0.36, 0.08, 0.2],
-      [0.24, 0.36, 0.08, 0.2],
-      [-0.34, 0.18, -0.04, 0.19],
-      [0.34, 0.18, -0.04, 0.19],
-      [0, 0.38, -0.22, 0.22],
-      [-0.22, 0.24, -0.28, 0.2],
-      [0.22, 0.24, -0.28, 0.2],
-      [0, 0.1, -0.34, 0.21],
-      [-0.14, 0.36, 0.26, 0.16],
-      [0.14, 0.36, 0.26, 0.16],
+      [0, 0.44, 0.01, 0.18],
+      [-0.21, 0.38, 0.05, 0.17],
+      [0.21, 0.38, 0.05, 0.17],
+      [-0.33, 0.22, -0.04, 0.16],
+      [0.33, 0.22, -0.04, 0.16],
+      [0, 0.38, -0.2, 0.18],
+      [-0.22, 0.24, -0.25, 0.17],
+      [0.22, 0.24, -0.25, 0.17],
+      [0, 0.08, -0.32, 0.18],
+      [-0.12, 0.36, 0.18, 0.13],
+      [0.12, 0.36, 0.18, 0.13],
     ];
     return (
       <group>
+        <ScalpBase color={color} tilt={-0.5} coverage={Math.PI * 0.48} />
         {puffs.map(([x, y, z, r], i) => (
           <mesh key={i} position={[x, y, z]} castShadow>
-            <sphereGeometry args={[r, 12, 10]} />
+            <sphereGeometry args={[r, 14, 12]} />
             <meshLambertMaterial color={color} />
           </mesh>
         ))}
@@ -170,22 +225,37 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "bob") {
     return (
       <group>
-        <mesh position={[0, 0.14, -0.03]} scale={[1.08, 0.95, 1.07]} castShadow>
-          <sphereGeometry args={[0.43, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.68]} />
+        <ScalpBase color={color} tilt={-0.48} coverage={Math.PI * 0.52} />
+        {/* Soft curved bangs above eyebrows */}
+        <mesh
+          position={[0, 0.32, 0.18]}
+          rotation={[-0.2, 0, 0]}
+          scale={[1.15, 0.34, 0.48]}
+          castShadow
+        >
+          <sphereGeometry args={[0.23, 16, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
-        <mesh position={[0, 0.32, 0.22]} scale={[1.15, 0.45, 0.6]} castShadow>
-          <sphereGeometry args={[0.29, 14, 10]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
+        {/* Snug cheek-framing bob sides */}
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.36, -0.06, -0.02]} castShadow>
-            <capsuleGeometry args={[0.14, 0.38, 8, 12]} />
+          <mesh
+            key={s}
+            position={[s * 0.34, -0.08, -0.06]}
+            rotation={[0, 0, s * 0.08]}
+            scale={[0.8, 1, 0.92]}
+            castShadow
+          >
+            <capsuleGeometry args={[0.13, 0.34, 8, 14]} />
             <meshLambertMaterial color={color} />
           </mesh>
         ))}
-        <mesh position={[0, -0.06, -0.28]} scale={[1.25, 1, 0.72]} castShadow>
-          <capsuleGeometry args={[0.26, 0.34, 8, 12]} />
+        {/* Smooth back hair curtain */}
+        <mesh
+          position={[0, -0.09, -0.24]}
+          scale={[1.22, 1, 0.68]}
+          castShadow
+        >
+          <capsuleGeometry args={[0.25, 0.32, 10, 14]} />
           <meshLambertMaterial color={color} />
         </mesh>
       </group>
@@ -195,22 +265,37 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "long") {
     return (
       <group>
-        <mesh position={[0, 0.14, -0.03]} scale={[1.08, 0.95, 1.07]} castShadow>
-          <sphereGeometry args={[0.43, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.68]} />
+        <ScalpBase color={color} tilt={-0.48} coverage={Math.PI * 0.52} />
+        {/* Soft front bangs above eyebrows */}
+        <mesh
+          position={[0, 0.32, 0.18]}
+          rotation={[-0.2, 0, 0]}
+          scale={[1.15, 0.34, 0.48]}
+          castShadow
+        >
+          <sphereGeometry args={[0.23, 16, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
-        <mesh position={[0, 0.32, 0.22]} scale={[1.15, 0.45, 0.6]} castShadow>
-          <sphereGeometry args={[0.29, 14, 10]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
+        {/* Flowing side locks */}
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.35, -0.24, -0.04]} castShadow>
-            <capsuleGeometry args={[0.13, 0.72, 8, 12]} />
+          <mesh
+            key={s}
+            position={[s * 0.35, -0.26, -0.08]}
+            rotation={[0, 0, s * 0.06]}
+            scale={[0.78, 1, 0.88]}
+            castShadow
+          >
+            <capsuleGeometry args={[0.125, 0.68, 8, 14]} />
             <meshLambertMaterial color={color} />
           </mesh>
         ))}
-        <mesh position={[0, -0.28, -0.29]} scale={[1.3, 1, 0.68]} castShadow>
-          <capsuleGeometry args={[0.27, 0.78, 8, 12]} />
+        {/* Long back cascade */}
+        <mesh
+          position={[0, -0.3, -0.25]}
+          scale={[1.28, 1, 0.64]}
+          castShadow
+        >
+          <capsuleGeometry args={[0.26, 0.72, 10, 14]} />
           <meshLambertMaterial color={color} />
         </mesh>
       </group>
@@ -220,16 +305,15 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   // bun
   return (
     <group>
-      <mesh position={[0, 0.14, -0.02]} scale={[1.05, 0.9, 1.05]} castShadow>
-        <sphereGeometry args={[0.42, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66]} />
+      <ScalpBase color={color} tilt={-0.55} coverage={Math.PI * 0.52} />
+      {/* High bun sitting snugly on top-back */}
+      <mesh position={[0, 0.49, -0.14]} scale={[1.05, 0.92, 1.05]} castShadow>
+        <sphereGeometry args={[0.19, 16, 14]} />
         <meshLambertMaterial color={color} />
       </mesh>
-      <mesh position={[0, 0.56, -0.14]} castShadow>
-        <sphereGeometry args={[0.22, 14, 12]} />
-        <meshLambertMaterial color={color} />
-      </mesh>
-      <mesh position={[0, 0.42, -0.12]} rotation={[0.4, 0, 0]}>
-        <torusGeometry args={[0.15, 0.028, 8, 16]} />
+      {/* Hair tie snugly wrapping base of bun */}
+      <mesh position={[0, 0.4, -0.11]} rotation={[Math.PI / 2 - 0.32, 0, 0]}>
+        <torusGeometry args={[0.14, 0.026, 8, 18]} />
         <meshLambertMaterial color="#f5d56e" />
       </mesh>
     </group>
@@ -252,21 +336,26 @@ export function AvatarMesh({
   return (
     <group>
       {/* HEAD GROUP (Habbo-inspired smooth rounded oval head) */}
-      <group position={[0, 1.78, 0]}>
+      <group position={[0, 1.81, 0]}>
         {/* Neck */}
-        <mesh position={[0, -0.42, 0]} castShadow>
-          <cylinderGeometry args={[0.11, 0.13, 0.18, 12]} />
+        <mesh position={[0, -0.43, 0]} castShadow>
+          <cylinderGeometry args={[0.105, 0.125, 0.18, 14]} />
           <meshLambertMaterial color={skin} />
         </mesh>
         {/* Rounded head */}
-        <mesh scale={[0.96, 1.08, 0.92]} castShadow>
-          <sphereGeometry args={[0.41, 20, 18]} />
+        <mesh scale={[0.96, 1.06, 0.92]} castShadow>
+          <sphereGeometry args={[0.4, 24, 20]} />
           <meshLambertMaterial color={skin} />
         </mesh>
         {/* Ears */}
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.39, -0.02, -0.02]} scale={[0.45, 0.75, 0.55]} castShadow>
-            <sphereGeometry args={[0.11, 10, 10]} />
+          <mesh
+            key={s}
+            position={[s * 0.37, -0.02, -0.02]}
+            scale={[0.42, 0.68, 0.5]}
+            castShadow
+          >
+            <sphereGeometry args={[0.11, 12, 10]} />
             <meshLambertMaterial color={skin} />
           </mesh>
         ))}
@@ -275,20 +364,20 @@ export function AvatarMesh({
           <>
             <Eyes style={avatar.eyes} />
             {/* Small nose */}
-            <mesh position={[0, -0.055, 0.385]} scale={[0.8, 0.9, 0.7]}>
-              <sphereGeometry args={[0.036, 10, 8]} />
+            <mesh position={[0, -0.055, 0.374]} scale={[0.8, 0.72, 0.65]}>
+              <sphereGeometry args={[0.032, 10, 8]} />
               <meshLambertMaterial color={skin} />
             </mesh>
-            {/* Friendly smile */}
-            <mesh position={[0, -0.15, 0.355]} rotation={[0.15, 0, Math.PI]}>
-              <torusGeometry args={[0.068, 0.014, 8, 14, Math.PI * 0.85]} />
+            {/* Friendly centered smile */}
+            <mesh position={[0, -0.145, 0.354]} rotation={[0.15, 0, Math.PI + 0.35]}>
+              <torusGeometry args={[0.056, 0.013, 8, 16, Math.PI * 0.76]} />
               <meshBasicMaterial color="#59322c" />
             </mesh>
             {/* Subtle rosy cheeks */}
             {[-1, 1].map((s) => (
-              <mesh key={s} position={[s * 0.21, -0.08, 0.33]}>
-                <sphereGeometry args={[0.038, 10, 8]} />
-                <meshBasicMaterial color="#f29494" transparent opacity={0.35} />
+              <mesh key={s} position={[s * 0.21, -0.075, 0.315]}>
+                <sphereGeometry args={[0.036, 10, 8]} />
+                <meshBasicMaterial color="#f29494" transparent opacity={0.32} />
               </mesh>
             ))}
             <Hair style={avatar.hairStyle} color={avatar.hairColor} />
