@@ -125,13 +125,13 @@ function ScalpBase({
 }) {
   return (
     <mesh
-      position={[0, 0.035, -0.025]}
+      position={[0, 0.006, -0.005]}
       rotation={[tilt, 0, 0]}
-      scale={[1.03, 1.12, 0.99]}
+      scale={[0.988, 1.088, 0.948]}
       castShadow
     >
-      <sphereGeometry args={[0.405, 22, 18, 0, Math.PI * 2, 0, coverage]} />
-      <meshLambertMaterial color={color} />
+      <sphereGeometry args={[0.402, 24, 20, 0, Math.PI * 2, 0, coverage]} />
+      <meshLambertMaterial color={color} side={THREE.DoubleSide} />
     </mesh>
   );
 }
