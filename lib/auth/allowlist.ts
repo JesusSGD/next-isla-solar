@@ -373,6 +373,7 @@ export function getAmplifyBackendConfig(): {
 } | null {
   const url =
     process.env.AMPLIFY_BACKEND_URL ||
+    process.env.AMPLIFY_BACKEND_PUBLIC_URL ||
     process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_URL ||
     "";
   if (!url.trim()) return null;
