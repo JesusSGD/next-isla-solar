@@ -153,9 +153,9 @@ function createCurtainRibbons(
     }
   }
 
-  // 2. Side & back flowing ribbons hugging the skull and draping smoothly down
-  const startAngle = includeBangs ? 0.82 : 0.92;
-  const count = 13;
+  // 2. Side & back flowing ribbons hugging the skull tightly with overlapping lush coverage
+  const startAngle = includeBangs ? 0.72 : 0.85;
+  const count = 20;
   for (let i = 0; i < count; i++) {
     // Distribute phi from +startAngle around the back (PI) to 2*PI - startAngle
     const u = i / (count - 1);
@@ -169,22 +169,22 @@ function createCurtainRibbons(
     const p2 = onShell(1.42, phi, 1.04);
     const midY = (p2[1] + dropY) * 0.5;
     const p3: [number, number, number] = [
-      sinP * (0.43 + flare * 0.45),
+      sinP * (0.425 + flare * 0.35),
       midY,
-      cosP * (0.41 + flare * 0.45),
+      cosP * (0.405 + flare * 0.35),
     ];
     const p4: [number, number, number] = [
-      sinP * (0.44 + flare),
-      isFrontSide ? dropY + 0.05 : dropY,
-      cosP * (0.42 + flare),
+      sinP * (0.43 + flare * 0.7),
+      isFrontSide ? dropY + 0.04 : dropY,
+      cosP * (0.41 + flare * 0.7),
     ];
 
     specs.push({
       points: [p0, p1, p2, p3, p4],
-      width: isFrontSide ? 0.14 : 0.175,
-      thickness: 0.034,
-      taperStart: 0.38,
-      taperEnd: 0.35,
+      width: isFrontSide ? 0.175 : 0.215,
+      thickness: 0.036,
+      taperStart: 0.45,
+      taperEnd: 0.65,
       segments: 16,
     });
   }
