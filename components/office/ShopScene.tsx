@@ -505,12 +505,31 @@ function FlagshipStoreWorld({
       </mesh>
       {/* iAgency Logo on Black Feature Wall */}
       <AgencyWallLogo position={[7.5, 2.75, 0.43]} />
-      {/* LED vertical accent strips flanking the feature wall */}
-      {[4.05, 10.95].map((x) => (
-        <mesh key={x} position={[x, 2.35, 0.34]}>
-          <boxGeometry args={[0.08, 4.1, 0.08]} />
-          <meshBasicMaterial color="#e0f2fe" />
-        </mesh>
+      {/* Glowing Neon Light Tubes flanking the Black iAgency Feature Wall */}
+      {[4.02, 10.98].map((x) => (
+        <group key={x} position={[x, 2.35, 0.36]}>
+          {/* Dark mounting channel */}
+          <mesh position={[0, 0, -0.02]}>
+            <boxGeometry args={[0.16, 4.2, 0.06]} />
+            <meshLambertMaterial color="#111318" />
+          </mesh>
+          {/* Bright inner neon tube */}
+          <mesh position={[0, 0, 0.03]}>
+            <cylinderGeometry args={[0.045, 0.045, 4.05, 12]} />
+            <meshBasicMaterial color="#ffe047" />
+          </mesh>
+          {/* Translucent outer neon bloom halo */}
+          <mesh position={[0, 0, 0.03]}>
+            <cylinderGeometry args={[0.11, 0.11, 4.08, 12]} />
+            <meshBasicMaterial
+              color="#ffea75"
+              transparent
+              opacity={0.28}
+              depthWrite={false}
+            />
+          </mesh>
+          <pointLight position={[0, 0, 0.45]} intensity={5.5} color="#ffe047" distance={5.5} />
+        </group>
       ))}
 
       {/* LEFT WALL (West, x = 0) — Sneaker Wall & Illuminated Shelving */}
@@ -762,19 +781,36 @@ function FlagshipStoreWorld({
         </mesh>
       </group>
 
-      {/* RIGHT-BACK CORNER: Architectural LED Light Column */}
-      <group position={[14.2, 0, 1.2]}>
-        <mesh position={[0, 0.12, 0]} castShadow>
-          <cylinderGeometry args={[0.38, 0.42, 0.24, 20]} />
+      {/* RIGHT-BACK CORNER: Wall-Mounted Security Camera (CCTV) */}
+      <group position={[14.5, 3.75, 0.65]} rotation={[0.38, -0.78, 0]}>
+        {/* Wall mount bracket */}
+        <mesh position={[0, 0.14, -0.32]} castShadow>
+          <boxGeometry args={[0.24, 0.24, 0.12]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        <mesh position={[0, 1.85, 0]} castShadow>
-          <boxGeometry args={[0.26, 3.3, 0.26]} />
+        <mesh position={[0, 0.08, -0.18]} rotation={[0.4, 0, 0]}>
+          <cylinderGeometry args={[0.04, 0.04, 0.32, 8]} />
+          <meshLambertMaterial color="#2b2f3a" />
+        </mesh>
+        {/* CCTV camera housing */}
+        <mesh position={[0, 0, 0.12]} castShadow>
+          <boxGeometry args={[0.28, 0.24, 0.56]} />
+          <meshLambertMaterial color="#f8fafc" />
+        </mesh>
+        {/* Top visor hood */}
+        <mesh position={[0, 0.13, 0.18]}>
+          <boxGeometry args={[0.3, 0.04, 0.64]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        <mesh position={[-0.14, 1.85, 0.14]} rotation={[0, -Math.PI / 4, 0]}>
-          <boxGeometry args={[0.1, 3.05, 0.04]} />
-          <meshBasicMaterial color="#fff8d6" />
+        {/* Dark glass lens front */}
+        <mesh position={[0, -0.01, 0.41]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.095, 0.095, 0.04, 14]} />
+          <meshBasicMaterial color="#111318" />
+        </mesh>
+        {/* Red recording LED */}
+        <mesh position={[0.09, 0.07, 0.41]}>
+          <sphereGeometry args={[0.028, 8, 8]} />
+          <meshBasicMaterial color="#ff2d20" />
         </mesh>
       </group>
 
