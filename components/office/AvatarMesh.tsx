@@ -174,7 +174,7 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
           tilt={style === "side" ? -0.38 : -0.45}
           coverage={Math.PI * 0.5}
         />
-        <mesh geometry={ribbonGeo} castShadow>
+        <mesh geometry={ribbonGeo} dispose={null} castShadow>
           <meshLambertMaterial color={color} side={THREE.DoubleSide} />
         </mesh>
       </group>
@@ -286,7 +286,11 @@ export function AvatarMesh({
                 <meshBasicMaterial color="#f29494" transparent opacity={0.32} />
               </mesh>
             ))}
-            <Hair style={avatar.hairStyle} color={avatar.hairColor} />
+            <Hair
+              key={avatar.hairStyle}
+              style={avatar.hairStyle}
+              color={avatar.hairColor}
+            />
           </>
         )}
       </group>
