@@ -103,29 +103,58 @@ export function buildIsland() {
 
   helper(6.8, 20.0);
   helper(21.04, 5.13);
-  function fireplace() {
-    const { box } = offset(8, 1.5);
-    box(10.87, 1.68, 0.16, 3.33, 3.36, 0.92, "#ae5245");
-    box(10.87, 0.94, 0.72, 2.47, 1.77, 0.38, ink);
-    for (const x of [9.5, 12.24]) {
-      for (let j = 0; j < 6; j++)
-        box(
-          x,
-          0.19 + j * 0.32,
-          0.81,
-          0.55,
-          0.304,
-          0.69,
-          j % 2 ? "#dd8060" : "#bf5844",
-        );
+  function soundSystem() {
+    const { box, glow } = offset(8, 1.5);
+    const dark = "#16181f";
+    const charcoal = "#252936";
+    const silver = "#cbd5e1";
+
+    // Main DJ console / credenza base (centered at x=10.87 -> world 18.87)
+    box(10.87, 0.56, 0.65, 2.7, 1.12, 1.05, dark);
+    box(10.87, 1.15, 0.65, 2.8, 0.08, 1.14, charcoal);
+    // Front glowing LED equalizer bars across console front
+    const eqColors = ["#38e8ff", "#7df3ff", "#a855f7", "#ff5ca8", "#ffe047"];
+    for (let i = 0; i < 9; i++) {
+      const h = 0.22 + ((i * 3 + 1) % 4) * 0.14;
+      glow(
+        9.75 + i * 0.28,
+        0.3 + h / 2,
+        1.19,
+        0.14,
+        h,
+        0.04,
+        eqColors[i % eqColors.length],
+      );
     }
-    box(10.87, 2.02, 0.49, 3.74, 0.26, 1.74, espresso);
-    box(10.87, 2.22, 0.49, 3.6, 0.16, 1.58, cream);
-    box(10.87, 0.12, 1.05, 3.62, 0.2, 1.29, "#754243");
-    for (const i of [-1, 0, 1])
-      box(10.87 + i * 0.43, 0.36, 1.28, 0.28, 0.29, 0.74, espresso, 0.3);
+
+    // Dual turntables (tornamesas) on top of console
+    for (const dx of [-0.78, 0.78]) {
+      box(10.87 + dx, 1.24, 0.65, 0.82, 0.1, 0.72, "#1f2330");
+      box(10.87 + dx, 1.31, 0.65, 0.64, 0.04, 0.64, "#0d0f14");
+      glow(10.87 + dx, 1.34, 0.65, 0.16, 0.02, 0.16, "#ffe047");
+      box(10.87 + dx + 0.3, 1.34, 0.65, 0.05, 0.05, 0.45, silver);
+    }
+    // Central DJ mixer with glowing pads & faders
+    box(10.87, 1.25, 0.65, 0.62, 0.12, 0.7, dark);
+    glow(10.72, 1.32, 0.82, 0.12, 0.03, 0.12, "#38e8ff");
+    glow(11.02, 1.32, 0.82, 0.12, 0.03, 0.12, "#ff5ca8");
+    glow(10.87, 1.32, 0.5, 0.36, 0.03, 0.08, "#ffe047");
+
+    // Two tall floor-standing studio speaker towers (parlantes) left & right
+    for (const sx of [9.05, 12.69]) {
+      box(sx, 1.15, 0.6, 0.92, 2.3, 0.88, dark);
+      box(sx, 1.15, 1.05, 0.82, 2.15, 0.05, charcoal);
+      // Lower large subwoofer cone + glowing ring
+      glow(sx, 0.68, 1.09, 0.62, 0.62, 0.04, "#38e8ff");
+      box(sx, 0.68, 1.11, 0.5, 0.5, 0.05, dark);
+      box(sx, 0.68, 1.14, 0.2, 0.2, 0.04, silver);
+      // Upper mid/tweeter cone
+      glow(sx, 1.62, 1.09, 0.44, 0.44, 0.04, "#a855f7");
+      box(sx, 1.62, 1.11, 0.34, 0.34, 0.05, dark);
+      box(sx, 1.62, 1.14, 0.14, 0.14, 0.04, silver);
+    }
   }
-  fireplace();
+  soundSystem();
   function mug(x: number, y: number, z: number) {
     box(x, y + 0.16, z, 0.26, 0.32, 0.26, red);
     box(x, y + 0.325, z, 0.2, 0.012, 0.2, espresso);
