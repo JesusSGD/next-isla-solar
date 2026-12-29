@@ -13,24 +13,32 @@ export function isValidEmailFormat(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
 }
 
+export const DEFAULT_ALLOWED_EMAILS: readonly string[] = [
+  "luisa.agudelo@iagencia.co",
+  "iagencia.brayhan@gmail.com",
+  "iagencia.shailethg@gmail.com",
+  "iagency.juanitaecheverry@gmail.com",
+  "iagencia.sofiac@gmail.com",
+  "iagencia.manuelal@gmail.com",
+  "jesusgilberdugo@gmail.com",
+];
+
 /**
- * Checks if an email is authorized according to `ALLOWED_EMAILS` env var.
- * Format: comma-separated exact emails or `@domain.com` / `domain.com` entries.
- * Example: `ALLOWED_EMAILS="jesus@gmail.com,lu@gmail.com,@iagency.co"`
- * If `ALLOWED_EMAILS` is empty or unset, all valid emails are allowed.
+ * Checks if an email is authorized.
+ * Uses `ALLOWED_EMAILS` env var if configured (comma-separated emails or `@domain.com`),
+ * otherwise enforces `DEFAULT_ALLOWED_EMAILS`.
  */
 export function isEmailAllowed(email: string): boolean {
-  const raw = process.env.ALLOWED_EMAILS?.trim();
-  if (!raw) return true;
-
   const clean = normalizeEmail(email);
   const domain = clean.split("@")[1] ?? "";
-  const entries = raw
-    .split(/[,;\s]+/)
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+  const raw = process.env.ALLOWED_EMAILS?.trim();
 
-  if (entries.length === 0) return true;
+  const entries = raw
+    ? raw
+        .split(/[,;\s]+/)
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean)
+    : [...DEFAULT_ALLOWED_EMAILS];
 
   for (const entry of entries) {
     if (entry.startsWith("@")) {

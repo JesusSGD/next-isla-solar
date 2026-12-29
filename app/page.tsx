@@ -147,10 +147,6 @@ export default function HomePage() {
       }
       setUserEmail(data.user.email);
       setDevCodeHint("");
-      if (!nameInput.trim()) {
-        const prefix = data.user.email.split("@")[0]?.slice(0, 24) ?? "";
-        if (prefix) setNameInput(prefix);
-      }
     } catch {
       setAuthError("Error de red al verificar el código.");
     } finally {
