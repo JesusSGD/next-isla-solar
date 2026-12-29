@@ -3,11 +3,17 @@
   "backend": {
     "auth": {
       "appName": "Isla Solar",
-      "emailOtp": {
-        "enabled": true,
-        "expiresIn": 300,
-        "otpLength": 6,
-        "disableSignUp": false
+      "trustedOrigins": ["https://next-isla-solar.amplify.app"],
+      "emailAndPassword": {
+        "enabled": true
+      },
+      "plugins": {
+        "emailOtp": {
+          "enabled": true,
+          "expiresIn": 300,
+          "otpLength": 6,
+          "disableSignUp": false
+        }
       },
       "session": {
         "expiresIn": 2592000
