@@ -203,33 +203,19 @@ function Avatar({ player, settings }: { player: Player; settings: Props }) {
 }
 
 function Weather({ reduced }: { reduced: boolean }) {
-  const flame = useRef<THREE.Group>(null);
+  const pulse = useRef<THREE.PointLight>(null);
   useFrame(({ clock }) => {
-    if (reduced) return;
-    const t = clock.elapsedTime;
-    flame.current!.scale.y = 1 + 0.14 * Math.sin(t * 11);
+    if (reduced || !pulse.current) return;
+    pulse.current.intensity = 7 + Math.sin(clock.elapsedTime * 4) * 2.5;
   });
   return (
-    <>
-      <pointLight
-        position={[18.9, 1.1, 3.28]}
-        intensity={19}
-        color={lightColors.hearth}
-        distance={6}
-      />
-      <group ref={flame} position={[18.87, 0.44, 2.75]}>
-        {[-2, -1, 0, 1, 2].map((i) => (
-          <mesh
-            key={i}
-            position={[i * 0.28, 0.25, 0]}
-            rotation={[0, 0, -i * 0.145]}
-          >
-            <boxGeometry args={[0.27, i % 2 ? 0.94 : 0.62, 0.3]} />
-            <meshBasicMaterial color={i % 2 ? "#ff9227" : "#ffda49"} />
-          </mesh>
-        ))}
-      </group>
-    </>
+    <pointLight
+      ref={pulse}
+      position={[18.9, 1.8, 3.2]}
+      intensity={8}
+      color="#38e8ff"
+      distance={7}
+    />
   );
 }
 

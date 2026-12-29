@@ -20,7 +20,9 @@ export const seats = [
   ...sofas.map((x) => ({ x, z: 4, angle: 0 })),
   ...[7, 9].map((z) => ({ x: 22, z, angle: Math.PI / 2 })),
   { x: 24, z: 24, angle: Math.PI / 2 },
+  { x: 29, z: 24, angle: -Math.PI / 2 },
   { x: 26, z: 22, angle: 0 },
+  { x: 26, z: 27, angle: Math.PI },
   ...tables.flatMap(({ x, z, places, across }) =>
     Array.from({ length: places }, (_, i) => 2 * i - places + 1).flatMap(
       (offset) =>
