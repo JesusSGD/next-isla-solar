@@ -202,6 +202,7 @@ export function garden(box: Place, glow: Place) {
       const r = Math.hypot(x - center, z - center);
       const rShop = Math.hypot(x - 25.5, z - 25.5);
       const rBridge = Math.hypot(x - 20.5, z - 20.5);
+      const rWest = Math.hypot(x - 2.4, z - 23.1);
       const hash = noise(x, z);
       const water =
         (z >= 25 && z <= 27 && Math.abs(x - 9) < 2) ||
@@ -210,21 +211,25 @@ export function garden(box: Place, glow: Place) {
       const onShop = rShop <= 7.2 + hash * 0.45;
       const onBridge =
         x >= 17 && x <= 25 && z >= 17 && z <= 25 && rBridge <= 6.1 + hash * 0.35;
-      if (!onMain && !onShop && !onBridge && !water) continue;
+      const onWest = rWest <= 5.4 + hash * 0.35;
+      if (!onMain && !onShop && !onBridge && !onWest && !water) continue;
       if (water && (x > 27 || z > 27)) continue;
       const effR = onMain
         ? r
         : onShop
           ? Math.max(8, rShop * 2)
-          : Math.max(9, rBridge * 2.1);
+          : onWest
+            ? Math.max(8.5, rWest * 2.2)
+            : Math.max(9, rBridge * 2.1);
       const depth =
         1.35 + Math.max(0, 15 - effR) * 0.664 + noise(z, x) * 1.56;
       box(x, -0.24 - depth / 2, z, 1.001, depth, 1.001, pick(cliff, x, z));
       box(x, -0.37, z, 1.012, 0.38, 1.012, "#608841");
       box(x, -0.108, z, 0.997, 0.216, 0.997, pick(moss, x, z));
       const isEdge =
-        (onMain && r > 12.5 && !onShop && !onBridge) ||
-        (onShop && rShop > 5.7 && !onMain && !onBridge);
+        (onMain && r > 12.5 && !onShop && !onBridge && !onWest) ||
+        (onShop && rShop > 5.7 && !onMain && !onBridge) ||
+        (onWest && rWest > 4.2 && !onMain);
       if (isEdge) {
         box(x, -0.76, z, 1.014, 0.43, 1.014, "#deb073");
         if (hash > 0.38) {
@@ -235,8 +240,8 @@ export function garden(box: Place, glow: Place) {
           const length = Math.floor(hash * 14);
           for (let j = 0; j < length; j++) {
             const w = 0.45 - j * 0.021;
-            const cx = onShop && !onMain ? 25.5 : center;
-            const cz = onShop && !onMain ? 25.5 : center;
+            const cx = onShop && !onMain ? 25.5 : onWest && !onMain ? 2.4 : center;
+            const cz = onShop && !onMain ? 25.5 : onWest && !onMain ? 23.1 : center;
             box(
               x + (x - cx) / 17 + 0.1 * Math.sin(j),
               -0.18 - j * 0.22,
@@ -250,7 +255,9 @@ export function garden(box: Place, glow: Place) {
           }
         }
       }
-      const shopCourtyard = x >= 21 && x <= 30 && z >= 21 && z <= 27;
+      const shopCourtyard =
+        (x >= 22 && x <= 29 && z >= 21 && z <= 27) ||
+        (x >= 0 && x <= 7 && z >= 20 && z <= 26);
       const deck =
         tableAt({ x, z }) ||
         shopCourtyard ||
@@ -327,12 +334,11 @@ export function garden(box: Place, glow: Place) {
   for (const [x, z, h] of [
     [0.42, 7.3, 3],
     [0.15, 16.71, 2.91],
-    [3.7, 23.48, 1.69],
+    [1.8, 27.2, 1.69],
     [7.4, 1, 3.41],
     [18.7, -0.35, 2.31],
     [20.92, 1.95, 2.33],
     [25.54, 5.92, 1.35],
-    [29.8, 28.4, 2.2],
     [22.4, 29.8, 1.9],
   ])
     orchard(x, z, h);

@@ -15,9 +15,9 @@ import {
 } from "react";
 import * as THREE from "three";
 import {
-  center,
   side,
   SHOP_DOOR,
+  isShopDoor,
   tossMs,
   facing,
   open,
@@ -31,7 +31,7 @@ import type { SitePhase } from "@/utils/sgd-phase";
 import { AvatarMesh } from "./AvatarMesh";
 import { Mandarin } from "./Mandarin";
 import { Power } from "./Power";
-import { Beacon } from "./Screens";
+import { BoutiqueLogoSign, ProductionSet } from "./Screens";
 import { IslandLighting } from "./IslandLighting";
 import { buildIsland, type Block } from "./scenery";
 
@@ -92,6 +92,7 @@ type Props = Snapshot & {
   reduced: boolean;
   move: (tile: Tile) => void;
   onEnterShop: () => void;
+  onWalkToShop: () => void;
   zoom: number;
   reset: number;
 
@@ -101,11 +102,22 @@ function Avatar({ player, settings }: { player: Player; settings: Props }) {
   const root = useRef<THREE.Group>(null);
   const limbs = useRef<THREE.Group>(null);
   const point = useMemo(() => new THREE.Vector3(), []);
-  const { labels, offset, reduced, me } = settings;
+  const enteredDoorRef = useRef(false);
+  const { labels, offset, reduced, me, onEnterShop } = settings;
   useFrame(({ camera, size }) => {
     const now = Date.now() + offset;
     const pose = position(player, now);
     const { x, z, walking, seat } = pose;
+    if (me === player.id) {
+      if (!walking && isShopDoor(pose.tile)) {
+        if (!enteredDoorRef.current) {
+          enteredDoorRef.current = true;
+          onEnterShop();
+        }
+      } else if (walking || !isShopDoor(pose.tile)) {
+        enteredDoorRef.current = false;
+      }
+    }
     const dancing = player.pose === "dance" && !walking && !seat;
     const waving = player.pose === "wave" && now - player.posed < 2500;
     const throwing = player.mandarin && now - player.mandarin.started < 290;
@@ -297,12 +309,94 @@ function Lens({ zoom }: { zoom: number }) {
   return null;
 }
 
+/** GTA-style glowing yellow entrance beacon at the Boutique door */
+function ShopDoorMarker({
+  onClick,
+  reduced,
+}: {
+  onClick: () => void;
+  reduced: boolean;
+}) {
+  const beamRef = useRef<THREE.Mesh>(null);
+  const arrowRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (reduced) return;
+    const t = clock.elapsedTime;
+    if (beamRef.current) {
+      const mat = beamRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.24 + Math.sin(t * 3.5) * 0.08;
+    }
+    if (arrowRef.current) {
+      arrowRef.current.position.y = 2.0 + Math.sin(t * 4) * 0.16;
+      arrowRef.current.rotation.y = t * 1.6;
+    }
+    if (ringRef.current) {
+      const s = 1 + Math.sin(t * 3.5) * 0.08;
+      ringRef.current.scale.set(s, s, 1);
+    }
+  });
+
+  return (
+    <group
+      position={[SHOP_DOOR.x, 0.08, SHOP_DOOR.z]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "";
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.delta < 6) onClick();
+      }}
+    >
+      <mesh
+        ref={ringRef}
+        position={[0, 0.025, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <ringGeometry args={[0.42, 0.62, 32]} />
+        <meshBasicMaterial color="#ffe02e" transparent opacity={0.95} />
+      </mesh>
+      <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.42, 32]} />
+        <meshBasicMaterial color="#ffd000" transparent opacity={0.32} />
+      </mesh>
+      <mesh ref={beamRef} position={[0, 0.85, 0]}>
+        <cylinderGeometry args={[0.5, 0.54, 1.65, 28, 1, true]} />
+        <meshBasicMaterial
+          color="#ffe02e"
+          transparent
+          opacity={0.28}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      <group ref={arrowRef} position={[0, 2.0, 0]}>
+        <mesh rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[0.24, 0.42, 4]} />
+          <meshBasicMaterial color="#ffe02e" />
+        </mesh>
+      </group>
+      <pointLight
+        position={[0, 0.9, 0]}
+        intensity={4}
+        color="#ffe047"
+        distance={4.5}
+      />
+    </group>
+  );
+}
+
 function Floor({
   move,
-  onEnterShop,
-}: Pick<Props, "move" | "onEnterShop">) {
+  onWalkToShop,
+  reduced,
+}: Pick<Props, "move" | "onWalkToShop" | "reduced">) {
   const [cursor, setCursor] = useState<Tile>();
-  const [shopHover, setShopHover] = useState(false);
   function target(e: ThreeEvent<MouseEvent>) {
     return { x: Math.round(e.point.x), z: Math.round(e.point.z) };
   }
@@ -323,38 +417,26 @@ function Floor({
         <planeGeometry args={[side + 4, side + 4]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      {/* Interactive Boutique entrance hitbox */}
+      {/* Interactive Boutique building hitbox — walks player to yellow GTA marker */}
       <mesh
-        position={[28.1, 2.0, 23.8]}
+        position={[2.1, 2.0, 23.1]}
         onPointerOver={(e) => {
           e.stopPropagation();
-          setShopHover(true);
           document.body.style.cursor = "pointer";
         }}
         onPointerOut={() => {
-          setShopHover(false);
           document.body.style.cursor = "";
         }}
         onClick={(e) => {
           e.stopPropagation();
-          if (e.delta < 6) onEnterShop();
+          if (e.delta < 6) onWalkToShop();
         }}
       >
-        <boxGeometry args={[4.8, 4.2, 5.6]} />
+        <boxGeometry args={[4.8, 4.2, 5.4]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      {/* Glowing ring at Boutique Door */}
-      <mesh
-        position={[SHOP_DOOR.x, 0.095, SHOP_DOOR.z]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      >
-        <ringGeometry args={[0.55, 0.72, 24]} />
-        <meshBasicMaterial
-          color={shopHover ? "#ffdf6b" : "#ff9b54"}
-          transparent
-          opacity={shopHover ? 0.95 : 0.65}
-        />
-      </mesh>
+      {/* GTA-style glowing yellow marker at the Boutique entrance */}
+      <ShopDoorMarker onClick={onWalkToShop} reduced={reduced} />
       {seats.map(({ x, z }) => (
         <mesh
           key={x + "-" + z}
@@ -402,9 +484,14 @@ export default function Scene(props: Props) {
       <Cubes parts={lights} material={bright} />
       <Cubes parts={glass} material={glazing} />
       <Power reduced={props.reduced} />
-      <Beacon />
+      <ProductionSet />
+      <BoutiqueLogoSign />
       <Weather reduced={props.reduced} />
-      <Floor move={props.move} onEnterShop={props.onEnterShop} />
+      <Floor
+        move={props.move}
+        onWalkToShop={props.onWalkToShop}
+        reduced={props.reduced}
+      />
       {props.players.map(
         (player) =>
           player.mandarin && (

@@ -3,7 +3,7 @@ import { DEFAULT_AVATAR, type AvatarConfig } from "./avatar";
 export type Tile = { x: number; z: number };
 export const side = 35;
 export const center = 13;
-export const SHOP_DOOR: Tile = { x: 25, z: 24 };
+export const SHOP_DOOR: Tile = { x: 5, z: 23 };
 export const isShopDoor = (tile: Tile) =>
   tile.x === SHOP_DOOR.x && tile.z === SHOP_DOOR.z;
 export const stepMs = 225;
@@ -19,6 +19,8 @@ export const seats = [
   ...desks.map((z) => ({ x: 3, z, angle: -Math.PI / 2 })),
   ...sofas.map((x) => ({ x, z: 4, angle: 0 })),
   ...[7, 9].map((z) => ({ x: 22, z, angle: Math.PI / 2 })),
+  { x: 24, z: 24, angle: Math.PI / 2 },
+  { x: 26, z: 22, angle: 0 },
   ...tables.flatMap(({ x, z, places, across }) =>
     Array.from({ length: places }, (_, i) => 2 * i - places + 1).flatMap(
       (offset) =>
@@ -50,7 +52,10 @@ export function tableAt({ x, z }: Tile) {
   });
 }
 export function inBoutiqueBuilding({ x, z }: Tile) {
-  return x >= 26 && x <= 30 && z >= 21 && z <= 26;
+  return x >= 0 && x <= 4 && z >= 20 && z <= 26;
+}
+export function inFountain({ x, z }: Tile) {
+  return x >= 26 && x <= 27 && z >= 24 && z <= 25;
 }
 export function open(tile: Tile) {
   const { x, z } = tile;
@@ -64,16 +69,17 @@ export function open(tile: Tile) {
   )
     return false;
   const inMain = Math.hypot(x - center, z - center) <= 13.25;
-  const inBoutiquePlaza =
+  const inFountainPlaza =
     Math.hypot(x - 25.5, z - 25.5) <= 6.2 ||
     (x >= 18 && x <= 25 && z >= 18 && z <= 25 && Math.hypot(x - 21, z - 21) <= 5.5);
-  if (!inMain && !inBoutiquePlaza) return false;
-  if (inBoutiqueBuilding(tile)) return false;
+  const inWestBoutiquePlaza = x >= 5 && x <= 8 && z >= 19 && z <= 25;
+  if (!inMain && !inFountainPlaza && !inWestBoutiquePlaza) return false;
+  if (inBoutiqueBuilding(tile) || inFountain(tile)) return false;
   if (z < 4 || (x <= 7 && z <= 6) || (x <= 2 && z <= 18)) return false;
   if ((x >= 24 && z <= 17) || (x === 23 && z <= 10) || (x >= 20 && z <= 5))
     return false;
-  if (x <= 5 && z >= 19) return false;
-  if (!inBoutiquePlaza && z > 24) return false;
+  if (x <= 4 && z >= 19) return false;
+  if (!inFountainPlaza && !inWestBoutiquePlaza && z > 24) return false;
   return !tableAt(tile);
 }
 export const arrivals: Tile[] = [
