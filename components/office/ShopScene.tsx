@@ -312,29 +312,43 @@ function ModernRack({
   );
 }
 
-/** Adidas-inspired 3-stripe wall accent panel */
-function ThreeStripeEmblem({
+/** iAgency brand logo mounted seamlessly on the obsidian flagship feature wall */
+function AgencyWallLogo({
   position,
-  rotationY = 0,
-  scale = 1,
 }: {
   position: [number, number, number];
-  rotationY?: number;
-  scale?: number;
 }) {
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let map: THREE.Texture | undefined;
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (!active) return;
+      map = new THREE.Texture(img);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.magFilter = THREE.LinearFilter;
+      map.minFilter = THREE.LinearMipmapLinearFilter;
+      map.anisotropy = 4;
+      map.needsUpdate = true;
+      setTexture(map);
+    };
+    img.src = "/brand/iagency-logo.png";
+    return () => {
+      active = false;
+      img.onload = null;
+      map?.dispose();
+    };
+  }, []);
+
+  if (!texture) return null;
   return (
-    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
-      {[
-        { x: -0.42, h: 0.65, y: -0.22 },
-        { x: 0, h: 0.98, y: -0.05 },
-        { x: 0.42, h: 1.32, y: 0.12 },
-      ].map((bar, i) => (
-        <mesh key={i} position={[bar.x, bar.y, 0]} rotation={[0, 0, -0.32]}>
-          <boxGeometry args={[0.24, bar.h, 0.06]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
-      ))}
-    </group>
+    <mesh position={position}>
+      <planeGeometry args={[4.4, 2.3]} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
+    </mesh>
   );
 }
 
@@ -487,10 +501,10 @@ function FlagshipStoreWorld({
       {/* Center Obsidian Feature Wall behind Main Wardrobe Counter */}
       <mesh position={[7.5, 2.35, 0.32]} receiveShadow>
         <boxGeometry args={[6.8, 4.3, 0.16]} />
-        <meshLambertMaterial color="#14161c" />
+        <meshBasicMaterial color="#000000" />
       </mesh>
-      {/* Illuminated 3-stripe Flagship Emblem on Feature Wall */}
-      <ThreeStripeEmblem position={[7.5, 2.9, 0.44]} scale={0.9} />
+      {/* iAgency Logo on Black Feature Wall */}
+      <AgencyWallLogo position={[7.5, 2.75, 0.43]} />
       {/* LED vertical accent strips flanking the feature wall */}
       {[4.05, 10.95].map((x) => (
         <mesh key={x} position={[x, 2.35, 0.34]}>
