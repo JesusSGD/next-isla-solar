@@ -312,6 +312,74 @@ function ModernRack({
   );
 }
 
+/** Sculpted 3D athletic sneaker with chunky sole, toe box, collar & 3 side stripes (oriented along X; rotate Y by PI/2 for wall side-profile) */
+function DisplaySneaker({
+  position,
+  rotationY = 0,
+  color,
+  stripeColor = "#ffffff",
+  scale = 1,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  color: string;
+  stripeColor?: string;
+  scale?: number;
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {/* Chunky curved white athletic midsole */}
+      <mesh position={[0, 0.045, 0]} castShadow>
+        <boxGeometry args={[0.48, 0.09, 0.2]} />
+        <meshLambertMaterial color="#f8fafc" />
+      </mesh>
+      {/* Rounded toe sole tip */}
+      <mesh position={[0.24, 0.055, 0]} scale={[0.7, 0.75, 0.96]}>
+        <sphereGeometry args={[0.095, 10, 8]} />
+        <meshLambertMaterial color="#f8fafc" />
+      </mesh>
+      {/* Main sneaker upper body */}
+      <mesh position={[-0.04, 0.145, 0]} castShadow>
+        <boxGeometry args={[0.36, 0.14, 0.18]} />
+        <meshLambertMaterial color={color} />
+      </mesh>
+      {/* Rounded sloping toe box */}
+      <mesh position={[0.17, 0.115, 0]} scale={[1.25, 0.75, 0.92]} castShadow>
+        <sphereGeometry args={[0.092, 12, 10]} />
+        <meshLambertMaterial color={color} />
+      </mesh>
+      {/* Raised ankle collar & heel tab */}
+      <mesh position={[-0.17, 0.23, 0]} castShadow>
+        <boxGeometry args={[0.13, 0.1, 0.17]} />
+        <meshLambertMaterial color={color} />
+      </mesh>
+      {/* Dark interior ankle opening */}
+      <mesh position={[-0.14, 0.265, 0]}>
+        <boxGeometry args={[0.1, 0.04, 0.12]} />
+        <meshBasicMaterial color="#181a22" />
+      </mesh>
+      {/* White laces / tongue accent */}
+      <mesh position={[0.04, 0.215, 0]} rotation={[0, 0, -0.45]}>
+        <boxGeometry args={[0.16, 0.03, 0.11]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      {/* Iconic 3 angled side stripes on both outer & inner faces */}
+      {[-1, 1].map((side) =>
+        [-0.05, 0.015, 0.08].map((dx, i) => (
+          <mesh
+            key={`${side}-${i}`}
+            position={[dx, 0.145, side * 0.094]}
+            rotation={[0, 0, -0.32]}
+          >
+            <boxGeometry args={[0.032, 0.12, 0.012]} />
+            <meshBasicMaterial color={stripeColor} />
+          </mesh>
+        )),
+      )}
+    </group>
+  );
+}
+
 /** iAgency brand logo mounted seamlessly on the obsidian flagship feature wall */
 function AgencyWallLogo({
   position,
@@ -553,20 +621,26 @@ function FlagshipStoreWorld({
             <boxGeometry args={[0.05, 0.04, 5.7]} />
             <meshBasicMaterial color="#fff7cc" />
           </mesh>
-          {[3.1, 4.1, 5.1, 6.1, 7.1, 8.0].map((z, col) => {
-            const colors = ["#ffffff", "#e86a53", "#2c3e73", "#f6bd54", "#38bdf8", "#181a22"];
-            const c = colors[(row * 2 + col) % colors.length];
+          {[3.1, 4.05, 5.0, 5.95, 6.9, 7.85].map((z, col) => {
+            const palette: [string, string][] = [
+              ["#ffffff", "#181a22"],
+              ["#ff6b35", "#181a22"],
+              ["#2563eb", "#ffffff"],
+              ["#14b8a6", "#ffffff"],
+              ["#181a22", "#ffffff"],
+              ["#f59e0b", "#181a22"],
+            ];
+            const [bodyColor, stripeColor] =
+              palette[(row * 2 + col) % palette.length];
             return (
-              <group key={z} position={[0.64, y + 0.16, z]}>
-                <mesh castShadow>
-                  <boxGeometry args={[0.34, 0.18, 0.22]} />
-                  <meshLambertMaterial color={c} />
-                </mesh>
-                <mesh position={[0, -0.07, 0]}>
-                  <boxGeometry args={[0.36, 0.05, 0.24]} />
-                  <meshLambertMaterial color="#ffffff" />
-                </mesh>
-              </group>
+              <DisplaySneaker
+                key={z}
+                position={[0.65, y + 0.035, z]}
+                rotationY={Math.PI / 2}
+                color={bodyColor}
+                stripeColor={stripeColor}
+                scale={1.08}
+              />
             );
           })}
         </group>
@@ -667,19 +741,24 @@ function FlagshipStoreWorld({
             depthWrite={false}
           />
         </mesh>
-        {/* Featured sneakers / caps inside vitrine */}
-        {[-0.95, 0, 0.95].map((dx, i) => (
-          <group key={dx} position={[dx, 1.08, 0]}>
+        {/* Featured sculpted sneakers inside vitrine */}
+        {[
+          { dx: -0.95, color: "#14161c", stripe: "#ffffff" },
+          { dx: 0, color: "#ff6b35", stripe: "#181a22" },
+          { dx: 0.95, color: "#2563eb", stripe: "#ffffff" },
+        ].map((item) => (
+          <group key={item.dx} position={[item.dx, 1.0, 0]}>
             <mesh position={[0, 0.04, 0]}>
-              <cylinderGeometry args={[0.28, 0.3, 0.08, 16]} />
+              <cylinderGeometry args={[0.32, 0.34, 0.08, 16]} />
               <meshLambertMaterial color="#d8ae64" />
             </mesh>
-            <mesh position={[0, 0.2, 0]} castShadow>
-              <boxGeometry args={[0.38, 0.2, 0.22]} />
-              <meshLambertMaterial
-                color={["#14161c", "#e86a53", "#f6bd54"][i]}
-              />
-            </mesh>
+            <DisplaySneaker
+              position={[0, 0.08, 0]}
+              rotationY={0.25}
+              color={item.color}
+              stripeColor={item.stripe}
+              scale={1.15}
+            />
           </group>
         ))}
       </group>
