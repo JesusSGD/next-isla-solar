@@ -159,26 +159,51 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   }
 
   if (style === "side") {
+    // Straight shoulder-length lob with full wispy bangs right to the eyebrows
+    const bangStrands: [number, number, number, number, number][] = [
+      [-0.22, 0.18, 0.28, 0.17, 0.16],
+      [-0.13, 0.21, 0.325, 0.14, 0.06],
+      [-0.045, 0.22, 0.345, 0.13, 0.02],
+      [0.045, 0.22, 0.345, 0.13, -0.02],
+      [0.13, 0.21, 0.325, 0.14, -0.06],
+      [0.22, 0.18, 0.28, 0.17, -0.16],
+    ];
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.44} coverage={Math.PI * 0.5} />
-        {/* Full distinct bangs sweeping down almost to the eyebrows (y=0.115) */}
+        <ScalpBase color={color} tilt={-0.45} coverage={Math.PI * 0.52} />
+        {/* Individual straight/wispy bang strands down to the eyebrows */}
+        {bangStrands.map(([x, y, z, len, rotZ], i) => (
+          <mesh
+            key={i}
+            position={[x, y, z]}
+            rotation={[-0.18, 0, rotZ]}
+            scale={[0.85, 1, 0.52]}
+            castShadow
+          >
+            <capsuleGeometry args={[0.056, len, 6, 10]} />
+            <meshLambertMaterial color={color} />
+          </mesh>
+        ))}
+        {/* Sleek shoulder-length side curtains framing the cheeks */}
+        {[-1, 1].map((s) => (
+          <mesh
+            key={s}
+            position={[s * 0.35, -0.14, -0.04]}
+            rotation={[0, 0, s * 0.06]}
+            scale={[0.78, 1, 0.88]}
+            castShadow
+          >
+            <capsuleGeometry args={[0.125, 0.46, 8, 14]} />
+            <meshLambertMaterial color={color} />
+          </mesh>
+        ))}
+        {/* Smooth shoulder-length back curtain */}
         <mesh
-          position={[-0.06, 0.215, 0.255]}
-          rotation={[0.05, 0.14, -0.22]}
-          scale={[1.38, 0.34, 0.42]}
+          position={[0, -0.15, -0.24]}
+          scale={[1.25, 1, 0.66]}
           castShadow
         >
-          <sphereGeometry args={[0.22, 16, 12]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-        <mesh
-          position={[0.16, 0.195, 0.24]}
-          rotation={[0.08, -0.22, -0.34]}
-          scale={[0.85, 0.46, 0.4]}
-          castShadow
-        >
-          <sphereGeometry args={[0.17, 14, 12]} />
+          <capsuleGeometry args={[0.25, 0.46, 10, 14]} />
           <meshLambertMaterial color={color} />
         </mesh>
       </group>
