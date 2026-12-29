@@ -1,4 +1,5 @@
 import { side, type Tile } from "./world";
+import { validAvatar, type AvatarConfig } from "./avatar";
 
 export type Command =
   | { move: Tile }
@@ -6,6 +7,7 @@ export type Command =
   | { message: string }
   | { pose: "wave" | "dance" | "idle" }
   | { shirt: number }
+  | { avatar: AvatarConfig }
   | { photo: string };
 
 function isCoord(value: unknown): value is number {
@@ -55,6 +57,9 @@ export function validCommand(input: unknown): input is Command {
       record.shirt >= 0 &&
       record.shirt <= 3
     );
+  }
+  if ("avatar" in record) {
+    return validAvatar(record.avatar);
   }
   if ("photo" in record) {
     return (

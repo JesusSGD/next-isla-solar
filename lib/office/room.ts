@@ -1,5 +1,6 @@
 import {
   arrivals,
+  DEFAULT_AVATAR,
   tossFrom,
   tossMs,
   pathTo,
@@ -52,6 +53,7 @@ export class Office {
         pose: "idle",
         posed: 0,
         shirt: this.members.size % 4,
+        avatar: { ...DEFAULT_AVATAR },
         faceCode: "",
       },
       listeners: new Set(),
@@ -110,6 +112,7 @@ export class Office {
       player.pose = command.pose;
       player.posed = now;
     } else if ("shirt" in command) player.shirt = command.shirt;
+    else if ("avatar" in command) player.avatar = command.avatar;
     else if ("photo" in command) {
       if (command.photo) player.photo = command.photo;
       else delete player.photo;

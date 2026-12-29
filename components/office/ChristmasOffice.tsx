@@ -12,29 +12,38 @@ import {
 } from "react";
 import {
   ArrowLeftIcon,
-  CameraIcon,
+  BackpackIcon,
   EnterFullScreenIcon,
   PaperPlaneIcon,
   HandIcon,
-  ColorWheelIcon,
   MinusIcon,
   PlusIcon,
   PersonIcon,
   MagicWandIcon,
 } from "@radix-ui/react-icons";
-import { position, type Player } from "@/lib/office/world";
+import { isShopDoor, position, type Player } from "@/lib/office/world";
 import { type Command } from "@/lib/office/commands";
-import { compressPhotoToDataUrl } from "@/utils/photo-upload";
+import {
+  DEFAULT_AVATAR,
+  type AvatarConfig,
+  type OutfitId,
+} from "@/lib/office/avatar";
 import { Sky } from "./Sky";
 import { useSgdClock } from "@/components/sgd/clock-controller";
 import type { Snapshot } from "./Scene";
 import styles from "./office.module.css";
 
+const ShopScene = dynamic(
+  () => import("./ShopScene").then((m) => m.ShopScene),
+  { ssr: false },
+);
+
 const COPY: Record<string, string> = {
   title: "Isla Solar",
-  back: "Cambiar nombre o foto",
-  hint: "Arrastra para explorar · Toca para caminar o sentarte",
+  back: "Editar avatar o nombre",
+  hint: "Arrastra para explorar · Toca para caminar o entra a la Boutique",
   fit: "Ver toda la isla",
+  shop: "Tienda de ropa",
   throw: "Lanzar mandarina (Espacio)",
   wave: "Saludar",
   dance: "Bailar",
@@ -154,15 +163,15 @@ function Composer({
 export function ChristmasOffice({
   playerId,
   playerName,
-  initialPhoto,
-  onPhotoChange,
+  initialAvatar,
+  onAvatarChange,
   onLeave,
   clock,
 }: {
   playerId: string;
   playerName: string;
-  initialPhoto?: string;
-  onPhotoChange?: (photo: string) => void;
+  initialAvatar?: AvatarConfig;
+  onAvatarChange?: (avatar: AvatarConfig) => void;
   onLeave?: () => void;
   clock?: ReactNode;
 }) {
@@ -176,10 +185,13 @@ export function ChristmasOffice({
   const [notice, setNotice] = useState("");
   const [muted, setMuted] = useState<string[]>([]);
   const [reduced, setReduced] = useState(false);
+  const [inShop, setInShop] = useState(false);
+  const [localAvatar, setLocalAvatar] = useState<AvatarConfig>(
+    initialAvatar ?? DEFAULT_AVATAR,
+  );
   const [peopleOpen, setPeopleOpen] = useState(false);
   const peopleRef = useRef<HTMLDivElement>(null);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const initialPhotoSentRef = useRef(false);
+  const initialAvatarSentRef = useRef(false);
 
   const compact = useSyncExternalStore(
     subscribeViewport,
@@ -202,7 +214,7 @@ export function ChristmasOffice({
     motion.addEventListener("change", change);
     let active: EventSource | undefined;
     let pending: EventSource | undefined;
-    initialPhotoSentRef.current = false;
+    initialAvatarSentRef.current = false;
 
     function connect() {
       const params = new URLSearchParams({
@@ -245,14 +257,17 @@ export function ChristmasOffice({
   }, [playerId, playerName]);
 
   useEffect(() => {
-    if (!me || !initialPhoto || initialPhotoSentRef.current) return;
-    initialPhotoSentRef.current = true;
+    if (!me || initialAvatarSentRef.current) return;
+    initialAvatarSentRef.current = true;
     void fetch("/api/office", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: playerId, command: { photo: initialPhoto } }),
+      body: JSON.stringify({
+        id: playerId,
+        command: { avatar: localAvatar },
+      }),
     });
-  }, [me, initialPhoto, playerId]);
+  }, [me, localAvatar, playerId]);
 
   useEffect(() => {
     if (!peopleOpen) return;
@@ -324,6 +339,23 @@ export function ChristmasOffice({
     setReset((n) => n + 1);
   }
 
+  function handleSelectOutfit(outfit: OutfitId) {
+    const next: AvatarConfig = { ...localAvatar, outfit };
+    setLocalAvatar(next);
+    onAvatarChange?.(next);
+    void send({ avatar: next });
+  }
+
+  if (inShop) {
+    return (
+      <ShopScene
+        avatar={player?.avatar ?? localAvatar}
+        onSelectOutfit={handleSelectOutfit}
+        onExit={() => setInShop(false)}
+      />
+    );
+  }
+
   return (
     <section
       data-island-phase={phase}
@@ -361,7 +393,14 @@ export function ChristmasOffice({
               me={me}
               reduced={reduced}
               labels={labels}
-              move={(move) => send({ move })}
+              move={(move) => {
+                if (isShopDoor(move)) {
+                  setInShop(true);
+                  return;
+                }
+                void send({ move });
+              }}
+              onEnterShop={() => setInShop(true)}
               zoom={zoom}
               reset={reset}
             />
@@ -495,43 +534,14 @@ export function ChristmasOffice({
         )}
         <div className={styles.dock}>
           <div className={styles.actions}>
-            <input
-              ref={photoInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={async (event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (!file) return;
-                try {
-                  const dataUrl = await compressPhotoToDataUrl(file);
-                  const ok = await send({ photo: dataUrl });
-                  if (ok) onPhotoChange?.(dataUrl);
-                } catch {
-                  setNotice("photoError");
-                }
-              }}
-            />
             <button
               type="button"
-              className={iconPillBtn}
-              disabled={!player}
-              title={COPY.photo}
-              aria-label={COPY.photo}
-              onClick={() => photoInputRef.current?.click()}
+              className={smPillBtn}
+              title={COPY.shop}
+              onClick={() => setInShop(true)}
             >
-              <CameraIcon className="icon" />
-            </button>
-            <button
-              type="button"
-              className={iconPillBtn}
-              disabled={!player}
-              title={COPY.shirt}
-              aria-label={COPY.shirt}
-              onClick={() => player && send({ shirt: (player.shirt + 1) % 4 })}
-            >
-              <ColorWheelIcon className="icon" />
+              <BackpackIcon className="icon" />
+              <span>{COPY.shop}</span>
             </button>
             <button
               type="button"
