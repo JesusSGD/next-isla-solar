@@ -1,0 +1,17 @@
+{
+  "name": "next-isla-solar",
+  "backend": {
+    "auth": {
+      "appName": "Isla Solar",
+      "emailOtp": {
+        "enabled": true,
+        "expiresIn": 300,
+        "otpLength": 6,
+        "disableSignUp": false
+      },
+      "session": {
+        "expiresIn": 2592000
+      }
+    }
+  }
+}
