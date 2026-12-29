@@ -36,9 +36,11 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
+  const { entries, storage } = await getAllowedEntries();
   return Response.json({
     admin: session.email,
-    entries: formatEntries(getAllowedEntries()),
+    storage,
+    entries: formatEntries(entries),
   });
 }
 
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "Solicitud inválida." }, { status: 400 });
   }
-  const result = addAllowedEntry(
+  const result = await addAllowedEntry(
     typeof body.entry === "string" ? body.entry : "",
   );
   if (!result.ok) {
@@ -67,8 +69,8 @@ export async function POST(request: Request) {
   }
   return Response.json({
     ok: true,
+    storage: result.storage,
     entries: formatEntries(result.entries),
-    persistedToFile: result.persistedToFile,
   });
 }
 
@@ -86,7 +88,7 @@ export async function DELETE(request: Request) {
   } catch {
     return Response.json({ error: "Solicitud inválida." }, { status: 400 });
   }
-  const result = removeAllowedEntry(
+  const result = await removeAllowedEntry(
     typeof body.entry === "string" ? body.entry : "",
   );
   if (!result.ok) {
@@ -97,7 +99,7 @@ export async function DELETE(request: Request) {
   }
   return Response.json({
     ok: true,
+    storage: result.storage,
     entries: formatEntries(result.entries),
-    persistedToFile: result.persistedToFile,
   });
 }

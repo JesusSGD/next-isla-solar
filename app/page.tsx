@@ -191,16 +191,24 @@ export default function HomePage() {
       <section className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-gray-6 bg-gray-2 shadow-xl md:grid-cols-[1fr_1.25fr]">
         {/* Live 3D Avatar Preview */}
         <div className="relative flex min-h-72 flex-col items-center justify-between bg-gradient-to-b from-[#a8ded2] via-[#e8f0c8] to-[#ffe6b5] p-6 md:min-h-[540px]">
-          <div className="w-full text-left text-[#241e6c]">
-            <p className="font-mono text-[11px] font-semibold tracking-wider uppercase opacity-80">
-              Mundo 3D · iAgency
-            </p>
-            <h1
-              className="text-3xl font-semibold tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Isla Solar
-            </h1>
+          <div className="flex w-full items-start justify-between gap-3 text-left text-[#241e6c]">
+            <div>
+              <p className="font-mono text-[11px] font-semibold tracking-wider uppercase opacity-80">
+                Mundo 3D
+              </p>
+              <h1
+                className="text-3xl font-semibold tracking-tight"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Isla Solar
+              </h1>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/iagency-logo-light.png"
+              alt="iAgency"
+              className="h-14 w-14 shrink-0 object-contain mix-blend-multiply"
+            />
           </div>
 
           <div className="h-64 w-full md:h-80">

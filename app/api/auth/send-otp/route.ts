@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isEmailAllowed(email)) {
+  if (!(await isEmailAllowed(email))) {
     return Response.json(
       {
         error:
