@@ -115,8 +115,8 @@ function Eyes({ style }: { style: EyeStyleId }) {
  */
 function ScalpBase({
   color,
-  tilt = -0.52,
-  coverage = Math.PI * 0.5,
+  tilt = -0.62,
+  coverage = Math.PI * 0.48,
 }: {
   color: string;
   tilt?: number;
@@ -124,7 +124,7 @@ function ScalpBase({
 }) {
   return (
     <mesh
-      position={[0, 0.03, -0.02]}
+      position={[0, 0.035, -0.025]}
       rotation={[tilt, 0, 0]}
       scale={[1.03, 1.12, 0.99]}
       castShadow
@@ -141,13 +141,13 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "short") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.55} coverage={Math.PI * 0.5} />
-        {/* Tidy sideburns, clean open forehead (no bangs) */}
+        <ScalpBase color={color} tilt={-0.64} coverage={Math.PI * 0.48} />
+        {/* Tidy sideburns, generous open forehead */}
         {[-1, 1].map((s) => (
           <mesh
             key={s}
-            position={[s * 0.36, 0.08, -0.02]}
-            scale={[0.4, 0.8, 0.55]}
+            position={[s * 0.36, 0.08, -0.04]}
+            scale={[0.4, 0.78, 0.52]}
             castShadow
           >
             <capsuleGeometry args={[0.08, 0.12, 6, 10]} />
@@ -161,21 +161,21 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "side") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.46} coverage={Math.PI * 0.5} />
-        {/* Distinct swept bangs across forehead (unique to Flequillo) */}
+        <ScalpBase color={color} tilt={-0.44} coverage={Math.PI * 0.5} />
+        {/* Full distinct bangs sweeping down almost to the eyebrows (y=0.115) */}
         <mesh
-          position={[-0.06, 0.25, 0.24]}
-          rotation={[-0.1, 0.22, -0.34]}
-          scale={[1.35, 0.36, 0.45]}
+          position={[-0.06, 0.215, 0.255]}
+          rotation={[0.05, 0.14, -0.22]}
+          scale={[1.38, 0.34, 0.42]}
           castShadow
         >
           <sphereGeometry args={[0.22, 16, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
         <mesh
-          position={[0.19, 0.22, 0.2]}
-          rotation={[-0.08, -0.25, -0.4]}
-          scale={[0.68, 0.62, 0.44]}
+          position={[0.16, 0.195, 0.24]}
+          rotation={[0.08, -0.22, -0.34]}
+          scale={[0.85, 0.46, 0.4]}
           castShadow
         >
           <sphereGeometry args={[0.17, 14, 12]} />
@@ -187,21 +187,21 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
 
   if (style === "curly") {
     const puffs: [number, number, number, number][] = [
-      [0, 0.44, 0.01, 0.18],
-      [-0.21, 0.38, 0.05, 0.17],
-      [0.21, 0.38, 0.05, 0.17],
-      [-0.33, 0.22, -0.04, 0.16],
-      [0.33, 0.22, -0.04, 0.16],
-      [0, 0.38, -0.2, 0.18],
-      [-0.22, 0.24, -0.25, 0.17],
-      [0.22, 0.24, -0.25, 0.17],
-      [0, 0.08, -0.32, 0.18],
-      [-0.12, 0.36, 0.18, 0.13],
-      [0.12, 0.36, 0.18, 0.13],
+      [0, 0.45, -0.01, 0.18],
+      [-0.21, 0.39, 0.03, 0.17],
+      [0.21, 0.39, 0.03, 0.17],
+      [-0.33, 0.23, -0.06, 0.16],
+      [0.33, 0.23, -0.06, 0.16],
+      [0, 0.39, -0.21, 0.18],
+      [-0.22, 0.25, -0.26, 0.17],
+      [0.22, 0.25, -0.26, 0.17],
+      [0, 0.09, -0.33, 0.18],
+      [-0.12, 0.38, 0.14, 0.12],
+      [0.12, 0.38, 0.14, 0.12],
     ];
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.5} coverage={Math.PI * 0.48} />
+        <ScalpBase color={color} tilt={-0.62} coverage={Math.PI * 0.46} />
         {puffs.map(([x, y, z, r], i) => (
           <mesh key={i} position={[x, y, z]} castShadow>
             <sphereGeometry args={[r, 14, 12]} />
@@ -215,12 +215,12 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "bob") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.54} coverage={Math.PI * 0.52} />
-        {/* Clean parted cheek-framing bob sides (no bangs) */}
+        <ScalpBase color={color} tilt={-0.63} coverage={Math.PI * 0.5} />
+        {/* Clean parted cheek-framing bob sides with open forehead */}
         {[-1, 1].map((s) => (
           <mesh
             key={s}
-            position={[s * 0.34, -0.06, -0.06]}
+            position={[s * 0.34, -0.06, -0.07]}
             rotation={[0, 0, s * 0.08]}
             scale={[0.8, 1, 0.92]}
             castShadow
@@ -245,12 +245,12 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "long") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.54} coverage={Math.PI * 0.52} />
-        {/* Clean parted flowing side locks (no bangs) */}
+        <ScalpBase color={color} tilt={-0.63} coverage={Math.PI * 0.5} />
+        {/* Clean parted flowing side locks with open forehead */}
         {[-1, 1].map((s) => (
           <mesh
             key={s}
-            position={[s * 0.35, -0.24, -0.08]}
+            position={[s * 0.35, -0.24, -0.09]}
             rotation={[0, 0, s * 0.06]}
             scale={[0.78, 1, 0.88]}
             castShadow
@@ -275,7 +275,7 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   // bun
   return (
     <group>
-      <ScalpBase color={color} tilt={-0.55} coverage={Math.PI * 0.52} />
+      <ScalpBase color={color} tilt={-0.65} coverage={Math.PI * 0.5} />
       {/* High bun sitting snugly on top-back */}
       <mesh position={[0, 0.49, -0.14]} scale={[1.05, 0.92, 1.05]} castShadow>
         <sphereGeometry args={[0.19, 16, 14]} />
