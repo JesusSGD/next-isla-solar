@@ -105,7 +105,7 @@ export function buildIsland() {
     }
   }
 
-  helper(5.1, 20.2);
+  helper(6.8, 20.0);
   helper(21.04, 5.13);
   function fireplace() {
     const { box } = offset(8, 1.5);
@@ -352,57 +352,87 @@ export function buildIsland() {
     block[5] *= 0.8;
   }
 
-  // Boutique exterior building (placed after greenhouse loop so glass is initialized and unscaled)
+  // Boutique exterior building on the LEFT next to the wind turbine (x: 0..4, z: 20.6..25.6)
+  // Facing +X (East) directly toward the isometric camera & island plaza!
   function boutiqueExterior() {
     // Base plinth
-    box(28.2, 0.14, 23.8, 4.6, 0.28, 5.4, "#e6d2b5");
-    // Back, north, south walls
-    box(30.25, 1.75, 23.8, 0.35, 3.2, 5.2, "#fff5e4");
-    box(28.2, 1.75, 21.35, 4.3, 3.2, 0.35, "#fff5e4");
-    box(28.2, 1.75, 26.25, 4.3, 3.2, 0.35, "#fff5e4");
-    // Warm interior glow backdrop
-    glow(29.9, 1.65, 23.8, 0.1, 2.6, 4.5, "#ffe4b8");
-    // Front facade pillars (west side, x = 26.1)
-    box(26.1, 1.75, 21.55, 0.38, 3.2, 0.55, "#f3dfbe");
-    box(26.1, 1.75, 26.05, 0.38, 3.2, 0.55, "#f3dfbe");
-    box(26.1, 1.75, 22.95, 0.3, 3.2, 0.28, "#f3dfbe");
-    box(26.1, 1.75, 25.05, 0.3, 3.2, 0.28, "#f3dfbe");
+    box(2.0, 0.14, 23.1, 4.5, 0.28, 5.4, "#e6d2b5");
+    // Back (west), north, south walls
+    box(-0.05, 1.75, 23.1, 0.35, 3.2, 5.2, "#181a22");
+    box(2.0, 1.75, 20.65, 4.3, 3.2, 0.35, "#f6f7fa");
+    box(2.0, 1.75, 25.55, 4.3, 3.2, 0.35, "#f6f7fa");
+    // Warm interior glow backdrop visible through glass storefront
+    glow(0.35, 1.65, 23.1, 0.1, 2.6, 4.5, "#ffe9c2");
+    // Front facade pillars (east side, x = 4.1, facing camera!)
+    box(4.1, 1.75, 20.85, 0.38, 3.2, 0.55, "#181a22");
+    box(4.1, 1.75, 25.35, 0.38, 3.2, 0.55, "#181a22");
+    box(4.1, 1.75, 22.15, 0.28, 3.2, 0.24, "#181a22");
+    box(4.1, 1.75, 24.05, 0.28, 3.2, 0.24, "#181a22");
     // Top lintel & cornice
-    box(26.1, 3.05, 23.8, 0.42, 0.6, 5.3, "#f3dfbe");
-    // Roof slab + trim
-    box(28.2, 3.45, 23.8, 4.85, 0.32, 5.65, "#c86d51");
-    box(28.2, 3.68, 23.8, 4.45, 0.18, 5.25, "#e08767");
-    // Striped boutique awning over storefront
+    box(4.1, 3.05, 23.1, 0.42, 0.62, 5.3, "#181a22");
+    // Modern flat flagship roof slab + white trim
+    box(2.0, 3.45, 23.1, 4.85, 0.32, 5.65, "#181a22");
+    box(2.0, 3.68, 23.1, 4.55, 0.14, 5.35, "#f6f7fa");
+    // Striped boutique awning overhanging east front (x = 4.65)
     for (let i = 0; i < 10; i++) {
       box(
-        25.55,
+        4.65,
         2.62,
-        21.65 + i * 0.48,
+        20.95 + i * 0.48,
         0.95,
         0.16,
         0.46,
-        i % 2 === 0 ? "#d95b5b" : "#fff7ea",
+        i % 2 === 0 ? "#181a22" : "#ffffff",
       );
     }
-    // Signboard on roof facade
-    box(26.0, 4.05, 23.8, 0.22, 0.72, 3.4, "#241e42");
-    glow(25.86, 4.05, 23.8, 0.06, 0.52, 3.1, "#ffe59e");
-    // Double glass door frame at z=24
-    box(26.08, 1.35, 24.0, 0.16, 2.3, 1.6, "#7b4e34");
-    glow(26.0, 1.35, 24.0, 0.06, 2.05, 1.35, "#fff0cc");
-    // Welcome mat at SHOP_DOOR (25, 24)
-    box(25.1, 0.04, 24.0, 0.95, 0.05, 1.35, "#d95b5b");
-    box(25.1, 0.068, 24.0, 0.75, 0.02, 1.1, "#ffe4a8");
-    // Potted plants flanking door
-    for (const z of [22.6, 25.4]) {
-      box(25.45, 0.32, z, 0.48, 0.52, 0.48, "#b56945");
-      box(25.45, 0.78, z, 0.62, 0.52, 0.62, fir);
-    }
-    // Storefront display windows (glass)
-    glass.push([26.08, 1.45, 22.25, 0.08, 2.1, 1.05, "#bceeff"]);
-    glass.push([26.08, 1.45, 25.55, 0.08, 2.1, 0.85, "#bceeff"]);
+    // Illuminated roof signboard facing +X (toward camera)
+    box(4.2, 4.05, 23.1, 0.22, 0.72, 3.4, "#111318");
+    glow(4.33, 4.05, 23.1, 0.05, 0.5, 3.05, "#ffe047");
+    // Double glass door frame at z = 23.1
+    box(4.12, 1.35, 23.1, 0.16, 2.3, 1.65, "#2b2f3a");
+    glow(4.22, 1.35, 23.1, 0.05, 2.05, 1.4, "#fff6d6");
+    // Welcome mat at SHOP_DOOR (5, 23)
+    box(5.05, 0.04, 23.1, 0.95, 0.05, 1.45, "#181a22");
+    box(5.05, 0.068, 23.1, 0.75, 0.02, 1.2, "#ffe047");
+    // Display windows (glass) facing camera
+    glass.push([4.14, 1.45, 21.5, 0.08, 2.1, 1.0, "#d0f0ff"]);
+    glass.push([4.14, 1.45, 24.7, 0.08, 2.1, 1.0, "#d0f0ff"]);
   }
   boutiqueExterior();
+
+  // Small stone fountain & park plaza on the South-East wing (where boutique was before)
+  function plazaFountain() {
+    const fx = 26.5;
+    const fz = 24.5;
+    // Outer stone basin rim
+    box(fx, 0.24, fz - 1.05, 2.3, 0.48, 0.28, "#e6d8c3");
+    box(fx, 0.24, fz + 1.05, 2.3, 0.48, 0.28, "#e6d8c3");
+    box(fx - 1.05, 0.24, fz, 0.28, 0.48, 2.3, "#e6d8c3");
+    box(fx + 1.05, 0.24, fz, 0.28, 0.48, 2.3, "#e6d8c3");
+    // Top coping trim
+    box(fx, 0.51, fz - 1.05, 2.42, 0.09, 0.34, "#f5ead6");
+    box(fx, 0.51, fz + 1.05, 2.42, 0.09, 0.34, "#f5ead6");
+    box(fx - 1.05, 0.51, fz, 0.34, 0.09, 2.42, "#f5ead6");
+    box(fx + 1.05, 0.51, fz, 0.34, 0.09, 2.42, "#f5ead6");
+    // Shimmering turquoise water pool
+    box(fx, 0.32, fz, 1.88, 0.22, 1.88, "#48c2be");
+    glow(fx, 0.44, fz, 1.72, 0.04, 1.72, "#89e8cf");
+    // Central tiered stone pedestal
+    box(fx, 0.72, fz, 0.64, 0.92, 0.64, "#d9c6ad");
+    box(fx, 1.18, fz, 0.96, 0.16, 0.96, "#efe3cf");
+    box(fx, 1.48, fz, 0.38, 0.52, 0.38, "#d9c6ad");
+    // Water spout & falling streams
+    glow(fx, 1.85, fz, 0.28, 0.28, 0.28, "#d9ffff");
+    for (const [dx, dz] of [
+      [0.34, 0],
+      [-0.34, 0],
+      [0, 0.34],
+      [0, -0.34],
+    ]) {
+      glow(fx + dx, 1.05, fz + dz, 0.1, 1.15, 0.1, "#c8fbff");
+    }
+  }
+  plazaFountain();
 
   return { blocks, lights, glass };
 }

@@ -323,9 +323,9 @@ function Floor({
         <planeGeometry args={[side + 4, side + 4]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      {/* Interactive Boutique entrance hitbox */}
+      {/* Interactive Boutique entrance hitbox (on left side next to wind turbine) */}
       <mesh
-        position={[28.1, 2.0, 23.8]}
+        position={[2.1, 2.0, 23.1]}
         onPointerOver={(e) => {
           e.stopPropagation();
           setShopHover(true);
@@ -340,7 +340,7 @@ function Floor({
           if (e.delta < 6) onEnterShop();
         }}
       >
-        <boxGeometry args={[4.8, 4.2, 5.6]} />
+        <boxGeometry args={[4.8, 4.2, 5.4]} />
         <meshBasicMaterial visible={false} />
       </mesh>
       {/* Glowing ring at Boutique Door */}
