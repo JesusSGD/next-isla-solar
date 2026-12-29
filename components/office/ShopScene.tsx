@@ -552,15 +552,40 @@ function FlagshipStoreWorld({
           })}
         </group>
       ))}
-      {/* Full-length illuminated fitting mirror on Left Wall (z = 1.1) */}
-      <group position={[0.38, 1.75, 1.3]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh castShadow>
-          <boxGeometry args={[1.45, 2.9, 0.08]} />
+      {/* Full-length Flagship Standing Dressing Mirror in Top-Left Corner (replaces old window-like mirror + top planter) */}
+      <group position={[1.15, 0, 1.35]} rotation={[0, Math.PI / 4, 0]}>
+        {/* Matte black & brass weighted stand base */}
+        <mesh position={[0, 0.08, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.55, 0.16, 0.72]} />
           <meshLambertMaterial color="#16181f" />
         </mesh>
-        <mesh position={[0, 0, 0.05]}>
-          <planeGeometry args={[1.25, 2.68]} />
-          <meshBasicMaterial color="#d8eef8" />
+        {/* Outer sleek black mirror frame */}
+        <mesh position={[0, 1.72, 0]} castShadow>
+          <boxGeometry args={[1.46, 3.12, 0.12]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        {/* Subtle warm-white LED inner border */}
+        <mesh position={[0, 1.72, 0.052]}>
+          <boxGeometry args={[1.34, 2.98, 0.03]} />
+          <meshBasicMaterial color="#fff8e1" />
+        </mesh>
+        {/* Reflective metallic silver-gray mirror glass (reads clearly as mirror, not a blue window) */}
+        <mesh position={[0, 1.72, 0.072]}>
+          <planeGeometry args={[1.22, 2.86]} />
+          <meshStandardMaterial
+            color="#d8dde4"
+            metalness={0.85}
+            roughness={0.12}
+          />
+        </mesh>
+        {/* Subtle diagonal glass sheen reflection streaks */}
+        <mesh position={[-0.18, 2.25, 0.078]} rotation={[0, 0, -0.55]}>
+          <planeGeometry args={[0.14, 1.15]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.45} />
+        </mesh>
+        <mesh position={[0.16, 1.25, 0.078]} rotation={[0, 0, -0.55]}>
+          <planeGeometry args={[0.08, 0.85]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.32} />
         </mesh>
       </group>
 
@@ -737,27 +762,46 @@ function FlagshipStoreWorld({
         </mesh>
       </group>
 
-      {/* DECORATIVE ARCHITECTURAL PLANTERS */}
-      {[
-        [1.2, 1.2],
-        [14.2, 1.2],
-        [14.2, 12.2],
-      ].map(([px, pz], i) => (
-        <group key={i} position={[px, 0, pz]}>
-          <mesh position={[0, 0.38, 0]} castShadow>
-            <cylinderGeometry args={[0.36, 0.3, 0.76, 16]} />
-            <meshLambertMaterial color="#181a22" />
-          </mesh>
-          <mesh position={[0, 1.05, 0]} castShadow>
-            <sphereGeometry args={[0.52, 14, 12]} />
-            <meshLambertMaterial color="#2f7a53" />
-          </mesh>
-          <mesh position={[0.18, 1.4, -0.1]} castShadow>
-            <sphereGeometry args={[0.34, 12, 10]} />
-            <meshLambertMaterial color="#469668" />
-          </mesh>
-        </group>
-      ))}
+      {/* RIGHT-BACK CORNER: Architectural LED Light Column */}
+      <group position={[14.2, 0, 1.2]}>
+        <mesh position={[0, 0.12, 0]} castShadow>
+          <cylinderGeometry args={[0.38, 0.42, 0.24, 20]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh position={[0, 1.85, 0]} castShadow>
+          <boxGeometry args={[0.26, 3.3, 0.26]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh position={[-0.14, 1.85, 0.14]} rotation={[0, -Math.PI / 4, 0]}>
+          <boxGeometry args={[0.1, 3.05, 0.04]} />
+          <meshBasicMaterial color="#fff8d6" />
+        </mesh>
+      </group>
+
+      {/* RIGHT-FRONT CORNER (next to checkout): Sneaker Box Showcase Pedestal */}
+      <group position={[14.1, 0, 12.1]}>
+        <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.92, 0.96, 0.92]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh position={[0, 0.98, 0]}>
+          <boxGeometry args={[0.96, 0.05, 0.96]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+        {/* Stacked collector shoe boxes */}
+        <mesh position={[0, 1.15, 0]} rotation={[0, 0.18, 0]} castShadow>
+          <boxGeometry args={[0.62, 0.28, 0.42]} />
+          <meshLambertMaterial color="#2c3e73" />
+        </mesh>
+        <mesh position={[0.02, 1.42, -0.02]} rotation={[0, -0.22, 0]} castShadow>
+          <boxGeometry args={[0.56, 0.26, 0.38]} />
+          <meshLambertMaterial color="#16181f" />
+        </mesh>
+        <mesh position={[0, 1.66, 0]} rotation={[0, 0.08, 0]} castShadow>
+          <boxGeometry args={[0.42, 0.2, 0.24]} />
+          <meshLambertMaterial color="#e86a53" />
+        </mesh>
+      </group>
 
       {/* 4 FLAGSHIP MANNEQUINS ON BLACK & GOLD PLINTHS */}
       {MANNEQUINS.map((m, idx) => (
