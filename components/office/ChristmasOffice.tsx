@@ -21,7 +21,12 @@ import {
   PersonIcon,
   MagicWandIcon,
 } from "@radix-ui/react-icons";
-import { isShopDoor, position, type Player } from "@/lib/office/world";
+import {
+  SHOP_DOOR,
+  isShopDoor,
+  position,
+  type Player,
+} from "@/lib/office/world";
 import { type Command } from "@/lib/office/commands";
 import {
   DEFAULT_AVATAR,
@@ -346,12 +351,28 @@ export function ChristmasOffice({
     void send({ avatar: next });
   }
 
+  function handleWalkToShop() {
+    if (!player) return;
+    const pose = position(player, Date.now() + snapshot.offset);
+    if (!pose.walking && isShopDoor(pose.tile)) {
+      setInShop(true);
+      return;
+    }
+    void send({ move: SHOP_DOOR });
+  }
+
+  function handleExitShop() {
+    setInShop(false);
+    // Step 1 tile out from the yellow marker so we don't immediately re-enter
+    void send({ move: { x: SHOP_DOOR.x + 1, z: SHOP_DOOR.z } });
+  }
+
   if (inShop) {
     return (
       <ShopScene
         avatar={player?.avatar ?? localAvatar}
         onSelectOutfit={handleSelectOutfit}
-        onExit={() => setInShop(false)}
+        onExit={handleExitShop}
       />
     );
   }
@@ -393,14 +414,9 @@ export function ChristmasOffice({
               me={me}
               reduced={reduced}
               labels={labels}
-              move={(move) => {
-                if (isShopDoor(move)) {
-                  setInShop(true);
-                  return;
-                }
-                void send({ move });
-              }}
+              move={(move) => void send({ move })}
               onEnterShop={() => setInShop(true)}
+              onWalkToShop={handleWalkToShop}
               zoom={zoom}
               reset={reset}
             />
@@ -538,7 +554,8 @@ export function ChristmasOffice({
               type="button"
               className={smPillBtn}
               title={COPY.shop}
-              onClick={() => setInShop(true)}
+              disabled={!player}
+              onClick={handleWalkToShop}
             >
               <BackpackIcon className="icon" />
               <span>{COPY.shop}</span>
