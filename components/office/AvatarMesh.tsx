@@ -116,8 +116,8 @@ function Eyes({ style }: { style: EyeStyleId }) {
  */
 function ScalpBase({
   color,
-  tilt = -0.62,
-  coverage = Math.PI * 0.48,
+  tilt = -0.44,
+  coverage = Math.PI * 0.5,
 }: {
   color: string;
   tilt?: number;
@@ -150,7 +150,7 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "short") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.64} coverage={Math.PI * 0.48} />
+        <ScalpBase color={color} tilt={-0.44} coverage={Math.PI * 0.5} />
         {/* Tidy sideburns, generous open forehead */}
         {[-1, 1].map((s) => (
           <mesh
@@ -172,7 +172,7 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
       <group>
         <ScalpBase
           color={color}
-          tilt={style === "side" ? -0.48 : -0.64}
+          tilt={style === "side" ? -0.38 : -0.45}
           coverage={Math.PI * 0.5}
         />
         <mesh geometry={ribbonGeo} castShadow>
@@ -198,7 +198,7 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
     ];
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.62} coverage={Math.PI * 0.46} />
+        <ScalpBase color={color} tilt={-0.45} coverage={Math.PI * 0.48} />
         {puffs.map(([x, y, z, r], i) => (
           <mesh key={i} position={[x, y, z]} castShadow>
             <sphereGeometry args={[r, 14, 12]} />
@@ -212,7 +212,7 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   // bun
   return (
     <group>
-      <ScalpBase color={color} tilt={-0.65} coverage={Math.PI * 0.5} />
+      <ScalpBase color={color} tilt={-0.46} coverage={Math.PI * 0.5} />
       {/* High bun sitting snugly on top-back */}
       <mesh position={[0, 0.49, -0.14]} scale={[1.05, 0.92, 1.05]} castShadow>
         <sphereGeometry args={[0.19, 16, 14]} />
