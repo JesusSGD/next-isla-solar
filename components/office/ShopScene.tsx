@@ -504,17 +504,17 @@ function FlagshipStoreWorld({
         <boxGeometry args={[0.35, 4.7, SHOP_D + 0.4]} />
         <meshLambertMaterial color="#eef0f5" />
       </mesh>
-      {/* Left Wall Sneaker Display Panel (z: 2.5..8.5) */}
+      {/* Left Wall Sneaker Display Panel (z: 2.5..8.5) — crisp white backdrop */}
       <mesh position={[0.36, 2.1, 5.5]} receiveShadow>
         <boxGeometry args={[0.14, 3.6, 6.4]} />
-        <meshLambertMaterial color="#181a22" />
+        <meshLambertMaterial color="#ffffff" />
       </mesh>
       {/* 3 tiers of glowing sneaker shelves + colorful sneaker boxes */}
       {[1.1, 1.9, 2.7].map((y, row) => (
         <group key={row}>
           <mesh position={[0.62, y, 5.5]} castShadow>
             <boxGeometry args={[0.5, 0.07, 5.8]} />
-            <meshLambertMaterial color="#ffffff" />
+            <meshLambertMaterial color="#181a22" />
           </mesh>
           <mesh position={[0.45, y + 0.04, 5.5]}>
             <boxGeometry args={[0.05, 0.04, 5.7]} />
