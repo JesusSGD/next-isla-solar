@@ -197,6 +197,7 @@ export function ChristmasOffice({
   const [peopleOpen, setPeopleOpen] = useState(false);
   const peopleRef = useRef<HTMLDivElement>(null);
   const initialAvatarSentRef = useRef(false);
+  const shopCooldownUntilRef = useRef(0);
 
   const compact = useSyncExternalStore(
     subscribeViewport,
@@ -219,9 +220,16 @@ export function ChristmasOffice({
     motion.addEventListener("change", change);
     let active: EventSource | undefined;
     let pending: EventSource | undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let disposed = false;
     initialAvatarSentRef.current = false;
 
     function connect() {
+      if (disposed) return;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = undefined;
+      }
       const params = new URLSearchParams({
         id: playerId,
         name: playerName,
@@ -233,6 +241,7 @@ export function ChristmasOffice({
         active = source;
         pending = undefined;
         setMe(JSON.parse(event.data));
+        setStatus("");
       });
       source.addEventListener("renew", connect, { once: true });
       source.onmessage = (event) => {
@@ -243,18 +252,24 @@ export function ChristmasOffice({
         setStatus("");
       };
       source.onerror = () => {
+        if (disposed) return;
+        source.close();
         if (active === source) active = undefined;
-        if (!active) {
-          setStatus("offline");
-          setSnapshot({ players: [], offset: 0 });
+        if (pending === source) pending = undefined;
+        // Keep last valid snapshot visible and auto-reconnect cleanly (important for serverless SSE)
+        if (!retryTimer) {
+          retryTimer = setTimeout(() => {
+            retryTimer = undefined;
+            connect();
+          }, 1500);
         }
-        if (pending && pending !== source) source.close();
-        else pending = source;
       };
     }
 
     connect();
     return () => {
+      disposed = true;
+      if (retryTimer) clearTimeout(retryTimer);
       active?.close();
       pending?.close();
       motion.removeEventListener("change", change);
@@ -295,14 +310,27 @@ export function ChristmasOffice({
   }, [notice]);
 
   async function send(command: Command) {
-    if (!player) return false;
+    if (!me && !player) return false;
     try {
       const res = await fetch("/api/office", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: playerId, command }),
+        body: JSON.stringify({
+          id: playerId,
+          name: playerName,
+          avatar: localAvatar,
+          command,
+        }),
       });
-      const data = (await res.json()) as { error?: string | null };
+      const data = (await res.json()) as {
+        error?: string | null;
+        players?: Player[];
+        now?: number;
+      };
+      if (data.players && typeof data.now === "number") {
+        setSnapshot({ players: data.players, offset: data.now - Date.now() });
+        setStatus("");
+      }
       const error = data.error ?? "";
       setNotice(error);
       return !error;
@@ -351,10 +379,16 @@ export function ChristmasOffice({
     void send({ avatar: next });
   }
 
+  function handleEnterShopAuto() {
+    if (Date.now() < shopCooldownUntilRef.current) return;
+    setInShop(true);
+  }
+
   function handleWalkToShop() {
     if (!player) return;
     const pose = position(player, Date.now() + snapshot.offset);
     if (!pose.walking && isShopDoor(pose.tile)) {
+      shopCooldownUntilRef.current = 0;
       setInShop(true);
       return;
     }
@@ -362,8 +396,9 @@ export function ChristmasOffice({
   }
 
   function handleExitShop() {
+    // Prevent Scene remount from immediately re-triggering SHOP_DOOR before step-out completes
+    shopCooldownUntilRef.current = Date.now() + 2500;
     setInShop(false);
-    // Step 1 tile out from the yellow marker so we don't immediately re-enter
     void send({ move: { x: SHOP_DOOR.x + 1, z: SHOP_DOOR.z } });
   }
 
@@ -415,7 +450,7 @@ export function ChristmasOffice({
               reduced={reduced}
               labels={labels}
               move={(move) => void send({ move })}
-              onEnterShop={() => setInShop(true)}
+              onEnterShop={handleEnterShopAuto}
               onWalkToShop={handleWalkToShop}
               zoom={zoom}
               reset={reset}

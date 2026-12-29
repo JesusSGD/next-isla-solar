@@ -73,12 +73,37 @@ export class Office {
     };
   }
 
-  act(id: string, command: unknown, now = Date.now()) {
-    const member = this.members.get(id);
-    if (!member) return "offline";
-    if (!validCommand(command)) return "invalid";
+  act(
+    id: string,
+    command: unknown,
+    now = Date.now(),
+    meta?: { name?: string; avatar?: Player["avatar"] },
+  ) {
+    let member = this.members.get(id);
+    if (!member && meta?.name) {
+      const tile = arrivals[0];
+      member = {
+        player: {
+          id,
+          name: meta.name,
+          path: [tile],
+          started: now,
+          pose: "idle",
+          posed: 0,
+          shirt: this.members.size % 4,
+          avatar: meta.avatar ?? { ...DEFAULT_AVATAR },
+          faceCode: "",
+        },
+        listeners: new Set(),
+        last: -Infinity,
+        spoke: -Infinity,
+      };
+      this.members.set(id, member);
+    }
+    if (!member) return { error: "offline" as const };
+    if (!validCommand(command)) return { error: "invalid" as const };
     if (!("message" in command)) {
-      if (now - member.last < 85) return "slow";
+      if (now - member.last < 85) return { error: "slow" as const };
       member.last = now;
     }
     const { player } = member;
@@ -89,19 +114,19 @@ export class Office {
           (m) => m !== member && same(m.player.path.at(-1)!, goal),
         )
       )
-        return "taken";
+        return { error: "taken" as const };
       const { tile, next, index } = position(player, now);
       const path = pathTo(next ?? tile, goal);
-      if (!path) return "blocked";
+      if (!path) return { error: "blocked" as const };
       player.path = next ? [tile, ...path] : path;
       player.started = next ? player.started + index * stepMs : now;
       player.pose = "idle";
     } else if ("mandarin" in command) {
       if (player.mandarin && now - player.mandarin.started < tossMs)
-        return "slow";
+        return { error: "slow" as const };
       player.mandarin = tossFrom(player, now);
     } else if ("message" in command) {
-      if (now - member.spoke < 1200) return "slow";
+      if (now - member.spoke < 1200) return { error: "slow" as const };
       const text = command.message.trim().replace(/\s+/g, " ");
       player.speech = {
         text,
@@ -118,6 +143,7 @@ export class Office {
       else delete player.photo;
     }
     this.publish(now);
-    return null;
+    const players = Array.from(this.members.values(), (m) => m.player);
+    return { error: null, players, now };
   }
 }

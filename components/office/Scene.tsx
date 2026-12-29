@@ -102,7 +102,8 @@ function Avatar({ player, settings }: { player: Player; settings: Props }) {
   const root = useRef<THREE.Group>(null);
   const limbs = useRef<THREE.Group>(null);
   const point = useMemo(() => new THREE.Vector3(), []);
-  const enteredDoorRef = useRef(false);
+  // Start locked if mounted already standing on SHOP_DOOR (prevents exit flicker loop)
+  const enteredDoorRef = useRef(true);
   const { labels, offset, reduced, me, onEnterShop } = settings;
   useFrame(({ camera, size }) => {
     const now = Date.now() + offset;

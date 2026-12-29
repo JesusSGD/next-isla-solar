@@ -1,4 +1,5 @@
 import { Office } from "./room";
+import type { AvatarConfig } from "./avatar";
 
 declare global {
   var islandOffice: Office | undefined;
@@ -11,8 +12,12 @@ function getRoom(): Office {
   return globalThis.islandOffice;
 }
 
-export function perform(id: string, command: unknown) {
-  return getRoom().act(id, command);
+export function perform(
+  id: string,
+  command: unknown,
+  meta?: { name?: string; avatar?: AvatarConfig },
+) {
+  return getRoom().act(id, command, Date.now(), meta);
 }
 
 export function stream(id: string, label: string, signal: AbortSignal) {
@@ -31,9 +36,9 @@ export function stream(id: string, label: string, signal: AbortSignal) {
         (snapshot) => write("data: " + snapshot),
         Date.now(),
       );
-      const heartbeat = setInterval(() => write(": ping"), 15000);
-      const renew = setTimeout(() => write("event: renew\ndata: {}"), 225000);
-      const refresh = setTimeout(() => close(), 240000);
+      const heartbeat = setInterval(() => write(": ping"), 8000);
+      const renew = setTimeout(() => write("event: renew\ndata: {}"), 20000);
+      const refresh = setTimeout(() => close(), 24000);
       let done = false;
       close = () => {
         if (done) return;
