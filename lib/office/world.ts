@@ -200,7 +200,7 @@ export function position(player: Player, now: number) {
 }
 
 export function facing(pose: ReturnType<typeof position>) {
-  return pose.walking || pose.seat ? pose.angle : Math.PI / 4 - 0.2;
+  return pose.angle;
 }
 export function tossFrom(player: Player, started: number): Toss {
   const pose = position(player, started);

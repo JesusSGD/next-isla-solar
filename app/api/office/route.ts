@@ -1,4 +1,5 @@
 import { perform, stream } from "@/lib/office/server";
+import { sanitizeAvatar } from "@/lib/office/avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +33,20 @@ export async function POST(request: Request) {
   if (!payload || typeof payload !== "object") {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
-  const { id, command } = payload as { id?: unknown; command?: unknown };
+  const { id, command, name, avatar } = payload as {
+    id?: unknown;
+    command?: unknown;
+    name?: unknown;
+    avatar?: unknown;
+  };
   const cleanId = typeof id === "string" ? sanitizeId(id) : "";
   if (!cleanId) {
     return Response.json({ error: "offline" }, { status: 400 });
   }
-  const error = perform(cleanId, command);
-  return Response.json({ error });
+  const cleanName = typeof name === "string" ? sanitizeName(name) : undefined;
+  const result = perform(cleanId, command, {
+    name: cleanName || undefined,
+    avatar: avatar ? sanitizeAvatar(avatar) : undefined,
+  });
+  return Response.json(result);
 }
