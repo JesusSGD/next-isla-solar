@@ -363,19 +363,17 @@ function DisplaySneaker({
         <boxGeometry args={[0.16, 0.03, 0.11]} />
         <meshBasicMaterial color="#ffffff" />
       </mesh>
-      {/* Iconic 3 angled side stripes on both outer & inner faces */}
-      {[-1, 1].map((side) =>
-        [-0.05, 0.015, 0.08].map((dx, i) => (
-          <mesh
-            key={`${side}-${i}`}
-            position={[dx, 0.145, side * 0.094]}
-            rotation={[0, 0, -0.32]}
-          >
-            <boxGeometry args={[0.032, 0.12, 0.012]} />
-            <meshBasicMaterial color={stripeColor} />
-          </mesh>
-        )),
-      )}
+      {/* Single sleek angled side stripe on both outer & inner faces */}
+      {[-1, 1].map((side) => (
+        <mesh
+          key={side}
+          position={[0.015, 0.145, side * 0.094]}
+          rotation={[0, 0, -0.32]}
+        >
+          <boxGeometry args={[0.052, 0.125, 0.012]} />
+          <meshBasicMaterial color={stripeColor} />
+        </mesh>
+      ))}
     </group>
   );
 }
