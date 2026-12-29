@@ -123,16 +123,15 @@ function ScalpBase({
   tilt?: number;
   coverage?: number;
 }) {
+  // Apply ellipsoid scale OUTSIDE rotation so rotating the hemisphere never
+  // tilts the shorter Z axis into the head's taller Y axis (zero clipping, zero gap).
   return (
-    <mesh
-      position={[0, 0.006, -0.005]}
-      rotation={[tilt, 0, 0]}
-      scale={[0.988, 1.088, 0.948]}
-      castShadow
-    >
-      <sphereGeometry args={[0.402, 24, 20, 0, Math.PI * 2, 0, coverage]} />
-      <meshLambertMaterial color={color} side={THREE.DoubleSide} />
-    </mesh>
+    <group scale={[0.985, 1.085, 0.945]}>
+      <mesh rotation={[tilt, 0, 0]} castShadow>
+        <sphereGeometry args={[0.404, 24, 20, 0, Math.PI * 2, 0, coverage]} />
+        <meshLambertMaterial color={color} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
   );
 }
 
