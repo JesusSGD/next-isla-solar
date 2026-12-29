@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useMemo, type RefObject } from "react";
 import * as THREE from "three";
 import {
   getOutfit,
@@ -8,6 +8,7 @@ import {
   type EyeStyleId,
   type HairStyleId,
 } from "@/lib/office/avatar";
+import { getRibbonHairGeometry } from "./hairGeometry";
 
 function Eyes({ style }: { style: EyeStyleId }) {
   const dark = "#1d1a24";
@@ -136,6 +137,14 @@ function ScalpBase({
 }
 
 function Hair({ style, color }: { style: HairStyleId; color: string }) {
+  const ribbonGeo = useMemo(
+    () =>
+      style === "side" || style === "bob" || style === "long"
+        ? getRibbonHairGeometry(style)
+        : null,
+    [style],
+  );
+
   if (style === "bald") return null;
 
   if (style === "short") {
@@ -158,53 +167,16 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
     );
   }
 
-  if (style === "side") {
-    // Straight shoulder-length lob with full wispy bangs right to the eyebrows
-    const bangStrands: [number, number, number, number, number][] = [
-      [-0.22, 0.18, 0.28, 0.17, 0.16],
-      [-0.13, 0.21, 0.325, 0.14, 0.06],
-      [-0.045, 0.22, 0.345, 0.13, 0.02],
-      [0.045, 0.22, 0.345, 0.13, -0.02],
-      [0.13, 0.21, 0.325, 0.14, -0.06],
-      [0.22, 0.18, 0.28, 0.17, -0.16],
-    ];
+  if (ribbonGeo) {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.45} coverage={Math.PI * 0.52} />
-        {/* Individual straight/wispy bang strands down to the eyebrows */}
-        {bangStrands.map(([x, y, z, len, rotZ], i) => (
-          <mesh
-            key={i}
-            position={[x, y, z]}
-            rotation={[-0.18, 0, rotZ]}
-            scale={[0.85, 1, 0.52]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.056, len, 6, 10]} />
-            <meshLambertMaterial color={color} />
-          </mesh>
-        ))}
-        {/* Sleek shoulder-length side curtains framing the cheeks */}
-        {[-1, 1].map((s) => (
-          <mesh
-            key={s}
-            position={[s * 0.35, -0.14, -0.04]}
-            rotation={[0, 0, s * 0.06]}
-            scale={[0.78, 1, 0.88]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.125, 0.46, 8, 14]} />
-            <meshLambertMaterial color={color} />
-          </mesh>
-        ))}
-        {/* Smooth shoulder-length back curtain */}
-        <mesh
-          position={[0, -0.15, -0.24]}
-          scale={[1.25, 1, 0.66]}
-          castShadow
-        >
-          <capsuleGeometry args={[0.25, 0.46, 10, 14]} />
-          <meshLambertMaterial color={color} />
+        <ScalpBase
+          color={color}
+          tilt={style === "side" ? -0.48 : -0.64}
+          coverage={Math.PI * 0.5}
+        />
+        <mesh geometry={ribbonGeo} castShadow>
+          <meshLambertMaterial color={color} side={THREE.DoubleSide} />
         </mesh>
       </group>
     );
@@ -233,66 +205,6 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
             <meshLambertMaterial color={color} />
           </mesh>
         ))}
-      </group>
-    );
-  }
-
-  if (style === "bob") {
-    return (
-      <group>
-        <ScalpBase color={color} tilt={-0.63} coverage={Math.PI * 0.5} />
-        {/* Clean parted cheek-framing bob sides with open forehead */}
-        {[-1, 1].map((s) => (
-          <mesh
-            key={s}
-            position={[s * 0.34, -0.06, -0.07]}
-            rotation={[0, 0, s * 0.08]}
-            scale={[0.8, 1, 0.92]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.13, 0.34, 8, 14]} />
-            <meshLambertMaterial color={color} />
-          </mesh>
-        ))}
-        {/* Smooth back hair curtain */}
-        <mesh
-          position={[0, -0.09, -0.24]}
-          scale={[1.22, 1, 0.68]}
-          castShadow
-        >
-          <capsuleGeometry args={[0.25, 0.32, 10, 14]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-      </group>
-    );
-  }
-
-  if (style === "long") {
-    return (
-      <group>
-        <ScalpBase color={color} tilt={-0.63} coverage={Math.PI * 0.5} />
-        {/* Clean parted flowing side locks with open forehead */}
-        {[-1, 1].map((s) => (
-          <mesh
-            key={s}
-            position={[s * 0.35, -0.24, -0.09]}
-            rotation={[0, 0, s * 0.06]}
-            scale={[0.78, 1, 0.88]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.125, 0.68, 8, 14]} />
-            <meshLambertMaterial color={color} />
-          </mesh>
-        ))}
-        {/* Long back cascade */}
-        <mesh
-          position={[0, -0.3, -0.25]}
-          scale={[1.28, 1, 0.64]}
-          castShadow
-        >
-          <capsuleGeometry args={[0.26, 0.72, 10, 14]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
       </group>
     );
   }
