@@ -828,6 +828,7 @@ function FlagshipStoreWorld({
             hairColor: "#211e28",
             outfit: "m-street",
           }}
+          topColorOverride="#16181f"
         />
       </group>
 

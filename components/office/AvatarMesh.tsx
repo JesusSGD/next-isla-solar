@@ -231,13 +231,18 @@ export function AvatarMesh({
   avatar,
   limbsRef,
   mannequin = false,
+  topColorOverride,
 }: {
   avatar?: AvatarConfig;
   limbsRef?: RefObject<THREE.Group | null>;
   mannequin?: boolean;
+  topColorOverride?: string;
 }) {
   const safeAvatar = avatar ?? DEFAULT_AVATAR;
-  const outfit = getOutfit(safeAvatar.outfit);
+  const baseOutfit = getOutfit(safeAvatar.outfit);
+  const outfit = topColorOverride
+    ? { ...baseOutfit, topColor: topColorOverride }
+    : baseOutfit;
   const skin = mannequin ? "#ede4d8" : safeAvatar.skin;
   const sleeveColor = outfit.topColor;
 
