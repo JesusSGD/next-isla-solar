@@ -55,7 +55,6 @@ export async function POST(request: Request) {
         Origin: origin,
       };
       if (backend.publishableKey) {
-        headers["x-api-key"] = backend.publishableKey;
         headers["apikey"] = backend.publishableKey;
       }
       const res = await fetch(
@@ -77,6 +76,7 @@ export async function POST(request: Request) {
           { status: 502 },
         );
       }
+      console.log("[auth/send-otp] Amplify Auth OTP sent for", email);
       return Response.json({ ok: true, mode: "amplify" });
     } catch (err) {
       console.error("[auth/send-otp] Network error:", err);

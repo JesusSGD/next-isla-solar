@@ -45,7 +45,6 @@ export async function POST(request: Request) {
         Origin: origin,
       };
       if (backend.publishableKey) {
-        headers["x-api-key"] = backend.publishableKey;
         headers["apikey"] = backend.publishableKey;
       }
       const res = await fetch(`${backend.url}/auth/sign-in/email-otp`, {
