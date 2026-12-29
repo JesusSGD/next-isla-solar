@@ -513,22 +513,22 @@ function FlagshipStoreWorld({
             <boxGeometry args={[0.16, 4.2, 0.06]} />
             <meshLambertMaterial color="#111318" />
           </mesh>
-          {/* Bright inner neon tube */}
+          {/* Bright inner light-blue neon tube */}
           <mesh position={[0, 0, 0.03]}>
             <cylinderGeometry args={[0.045, 0.045, 4.05, 12]} />
-            <meshBasicMaterial color="#ffe047" />
+            <meshBasicMaterial color="#38e8ff" />
           </mesh>
           {/* Translucent outer neon bloom halo */}
           <mesh position={[0, 0, 0.03]}>
             <cylinderGeometry args={[0.11, 0.11, 4.08, 12]} />
             <meshBasicMaterial
-              color="#ffea75"
+              color="#7df3ff"
               transparent
-              opacity={0.28}
+              opacity={0.3}
               depthWrite={false}
             />
           </mesh>
-          <pointLight position={[0, 0, 0.45]} intensity={5.5} color="#ffe047" distance={5.5} />
+          <pointLight position={[0, 0, 0.45]} intensity={6} color="#38e8ff" distance={5.8} />
         </group>
       ))}
 
