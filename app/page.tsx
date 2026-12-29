@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ChristmasOffice } from "@/components/office/ChristmasOffice";
@@ -381,13 +382,23 @@ export default function HomePage() {
                   <span className="font-medium text-gray-12">{userEmail}</span>
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="cursor-pointer rounded-full border border-gray-6 bg-gray-1 px-3 py-1 text-xs font-medium text-gray-11 hover:bg-gray-3 hover:text-gray-12"
-              >
-                Salir
-              </button>
+              <div className="flex items-center gap-1.5">
+                {userEmail === "jesusgilberdugo@gmail.com" && (
+                  <Link
+                    href="/admin"
+                    className="rounded-full bg-accent-9 px-3 py-1 text-xs font-semibold text-accent-contrast transition-colors hover:bg-accent-10"
+                  >
+                    Usuarios
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="cursor-pointer rounded-full border border-gray-6 bg-gray-1 px-3 py-1 text-xs font-medium text-gray-11 hover:bg-gray-3 hover:text-gray-12"
+                >
+                  Salir
+                </button>
+              </div>
             </div>
 
             {/* Name */}

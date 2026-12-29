@@ -1,8 +1,15 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
+export const ADMIN_EMAIL = "jesusgilberdugo@gmail.com";
 export const SESSION_COOKIE = "isla_solar_session";
 const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 90; // 90 days (keeps users signed in to save daily email quota)
 const OTP_COOLDOWN_MS = 60 * 1000; // 60s anti-spam cooldown per email
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  return normalizeEmail(email) === ADMIN_EMAIL;
+}
 
 export function normalizeEmail(raw: unknown): string {
   if (typeof raw !== "string") return "";
@@ -23,22 +30,126 @@ export const DEFAULT_ALLOWED_EMAILS: readonly string[] = [
   "jesusgilberdugo@gmail.com",
 ];
 
+const ALLOWLIST_FILE = path.join(process.cwd(), "data", "allowed-emails.json");
+
+declare global {
+  var islaSolarAllowedList: string[] | undefined;
+}
+
+export function normalizeAllowEntry(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw.trim().toLowerCase();
+}
+
+export function isValidAllowEntry(entry: string): boolean {
+  if (!entry || entry.length > 254) return false;
+  if (entry.startsWith("@")) {
+    return /^@[a-z0-9.-]+\.[a-z]{2,}$/i.test(entry);
+  }
+  return isValidEmailFormat(entry);
+}
+
+function loadInitialAllowlist(): string[] {
+  try {
+    if (fs.existsSync(ALLOWLIST_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ALLOWLIST_FILE, "utf8"));
+      if (Array.isArray(parsed)) {
+        const clean = parsed
+          .map(normalizeAllowEntry)
+          .filter(isValidAllowEntry);
+        if (!clean.includes(ADMIN_EMAIL)) clean.push(ADMIN_EMAIL);
+        return Array.from(new Set(clean));
+      }
+    }
+  } catch {
+    // Ignore read errors on read-only serverless filesystems.
+  }
+
+  const raw = process.env.ALLOWED_EMAILS?.trim();
+  const base = raw
+    ? raw
+        .split(/[,;\s]+/)
+        .map(normalizeAllowEntry)
+        .filter(isValidAllowEntry)
+    : [...DEFAULT_ALLOWED_EMAILS];
+  if (!base.includes(ADMIN_EMAIL)) base.push(ADMIN_EMAIL);
+  return Array.from(new Set(base));
+}
+
+function persistAllowlist(list: string[]): boolean {
+  try {
+    fs.mkdirSync(path.dirname(ALLOWLIST_FILE), { recursive: true });
+    fs.writeFileSync(ALLOWLIST_FILE, JSON.stringify(list, null, 2), "utf8");
+    return true;
+  } catch {
+    // Read-only serverless filesystem: remains in memory for this instance.
+    return false;
+  }
+}
+
+export function getAllowedEntries(): string[] {
+  if (!globalThis.islaSolarAllowedList) {
+    globalThis.islaSolarAllowedList = loadInitialAllowlist();
+  }
+  return [...globalThis.islaSolarAllowedList];
+}
+
+export function addAllowedEntry(raw: string): {
+  ok: boolean;
+  error?: string;
+  entries: string[];
+  persistedToFile?: boolean;
+} {
+  const entry = normalizeAllowEntry(raw);
+  if (!isValidAllowEntry(entry)) {
+    return {
+      ok: false,
+      error: "Ingresa un correo válido (ej. usuario@gmail.com) o dominio (ej. @iagencia.co).",
+      entries: getAllowedEntries(),
+    };
+  }
+  const current = getAllowedEntries();
+  if (current.includes(entry)) {
+    return {
+      ok: false,
+      error: "Ese correo o dominio ya está en la lista.",
+      entries: current,
+    };
+  }
+  const next = [...current, entry];
+  globalThis.islaSolarAllowedList = next;
+  const persistedToFile = persistAllowlist(next);
+  return { ok: true, entries: next, persistedToFile };
+}
+
+export function removeAllowedEntry(raw: string): {
+  ok: boolean;
+  error?: string;
+  entries: string[];
+  persistedToFile?: boolean;
+} {
+  const entry = normalizeAllowEntry(raw);
+  if (entry === ADMIN_EMAIL) {
+    return {
+      ok: false,
+      error: "No puedes eliminar el correo administrador.",
+      entries: getAllowedEntries(),
+    };
+  }
+  const current = getAllowedEntries();
+  const next = current.filter((e) => e !== entry);
+  globalThis.islaSolarAllowedList = next;
+  const persistedToFile = persistAllowlist(next);
+  return { ok: true, entries: next, persistedToFile };
+}
+
 /**
- * Checks if an email is authorized.
- * Uses `ALLOWED_EMAILS` env var if configured (comma-separated emails or `@domain.com`),
- * otherwise enforces `DEFAULT_ALLOWED_EMAILS`.
+ * Checks if an email is authorized against the active allowlist.
  */
 export function isEmailAllowed(email: string): boolean {
   const clean = normalizeEmail(email);
   const domain = clean.split("@")[1] ?? "";
-  const raw = process.env.ALLOWED_EMAILS?.trim();
-
-  const entries = raw
-    ? raw
-        .split(/[,;\s]+/)
-        .map((e) => e.trim().toLowerCase())
-        .filter(Boolean)
-    : [...DEFAULT_ALLOWED_EMAILS];
+  const entries = getAllowedEntries();
 
   for (const entry of entries) {
     if (entry.startsWith("@")) {
