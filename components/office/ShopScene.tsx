@@ -1003,7 +1003,7 @@ export function ShopScene({
       {/* Full Wardrobe Modal with Live 3D Outfit Preview (triggered by GTA yellow marker) */}
       {panelOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-          <div className="grid max-h-[90dvh] w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#12141b] text-white shadow-2xl md:grid-cols-[1fr_1.2fr]">
+          <div className="grid max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#12141b] text-white shadow-2xl md:grid-cols-[1fr_1.2fr] md:overflow-hidden">
             {/* Left: Live 3D Preview of Selected Outfit */}
             <div className="relative flex min-h-72 flex-col items-center justify-between bg-gradient-to-b from-[#1d2230] via-[#252b3d] to-[#151822] p-6 md:min-h-[520px]">
               <div className="flex w-full items-center justify-between">
