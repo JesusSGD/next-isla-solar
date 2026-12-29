@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 
 export const SESSION_COOKIE = "isla_solar_session";
-const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 14; // 14 days
+const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 90; // 90 days (keeps users signed in to save daily email quota)
+const OTP_COOLDOWN_MS = 60 * 1000; // 60s anti-spam cooldown per email
 
 export function normalizeEmail(raw: unknown): string {
   if (typeof raw !== "string") return "";
@@ -146,6 +147,18 @@ type DevOtpEntry = { code: string; expiresAt: number };
 
 declare global {
   var islaSolarDevOtps: Map<string, DevOtpEntry> | undefined;
+  var islaSolarOtpCooldowns: Map<string, number> | undefined;
+}
+
+export function checkOtpCooldown(email: string): number {
+  if (!globalThis.islaSolarOtpCooldowns) {
+    globalThis.islaSolarOtpCooldowns = new Map();
+  }
+  const last = globalThis.islaSolarOtpCooldowns.get(email) ?? 0;
+  const remaining = OTP_COOLDOWN_MS - (Date.now() - last);
+  if (remaining > 0) return Math.ceil(remaining / 1000);
+  globalThis.islaSolarOtpCooldowns.set(email, Date.now());
+  return 0;
 }
 
 function devOtpMap(): Map<string, DevOtpEntry> {

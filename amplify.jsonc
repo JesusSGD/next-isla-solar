@@ -8,6 +8,9 @@
         "expiresIn": 300,
         "otpLength": 6,
         "disableSignUp": false
+      },
+      "session": {
+        "expiresIn": 2592000
       }
     }
   }

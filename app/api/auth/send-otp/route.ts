@@ -1,4 +1,5 @@
 import {
+  checkOtpCooldown,
   createDevOtp,
   getAmplifyBackendConfig,
   isEmailAllowed,
@@ -31,6 +32,16 @@ export async function POST(request: Request) {
           "Este correo o dominio no está autorizado para ingresar a Isla Solar.",
       },
       { status: 403 },
+    );
+  }
+
+  const waitSec = checkOtpCooldown(email);
+  if (waitSec > 0) {
+    return Response.json(
+      {
+        error: `Espera ${waitSec}s antes de pedir otro código para este correo.`,
+      },
+      { status: 429 },
     );
   }
 
