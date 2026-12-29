@@ -3,6 +3,7 @@
 import { useMemo, type RefObject } from "react";
 import * as THREE from "three";
 import {
+  DEFAULT_AVATAR,
   getOutfit,
   type AvatarConfig,
   type EyeStyleId,
@@ -231,12 +232,13 @@ export function AvatarMesh({
   limbsRef,
   mannequin = false,
 }: {
-  avatar: AvatarConfig;
+  avatar?: AvatarConfig;
   limbsRef?: RefObject<THREE.Group | null>;
   mannequin?: boolean;
 }) {
-  const outfit = getOutfit(avatar.outfit);
-  const skin = mannequin ? "#ede4d8" : avatar.skin;
+  const safeAvatar = avatar ?? DEFAULT_AVATAR;
+  const outfit = getOutfit(safeAvatar.outfit);
+  const skin = mannequin ? "#ede4d8" : safeAvatar.skin;
   const sleeveColor = outfit.topColor;
 
   return (
@@ -268,7 +270,7 @@ export function AvatarMesh({
         {/* Face (skip on mannequins) */}
         {!mannequin && (
           <>
-            <Eyes style={avatar.eyes} />
+            <Eyes style={safeAvatar.eyes} />
             {/* Small nose */}
             <mesh position={[0, -0.055, 0.374]} scale={[0.8, 0.72, 0.65]}>
               <sphereGeometry args={[0.032, 10, 8]} />
@@ -287,9 +289,9 @@ export function AvatarMesh({
               </mesh>
             ))}
             <Hair
-              key={avatar.hairStyle}
-              style={avatar.hairStyle}
-              color={avatar.hairColor}
+              key={safeAvatar.hairStyle}
+              style={safeAvatar.hairStyle}
+              color={safeAvatar.hairColor}
             />
           </>
         )}
