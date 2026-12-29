@@ -37,6 +37,7 @@
   --color-accent-10: var(--accent-10);
   --color-accent-11: var(--accent-11);
   --color-accent-12: var(--accent-12);
+  --color-accent-contrast: var(--accent-contrast);
 }
 
 @layer base {
