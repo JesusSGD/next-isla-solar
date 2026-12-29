@@ -814,29 +814,21 @@ function FlagshipStoreWorld({
         </mesh>
       </group>
 
-      {/* RIGHT-FRONT CORNER (next to checkout): Sneaker Box Showcase Pedestal */}
-      <group position={[14.1, 0, 12.1]}>
-        <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.92, 0.96, 0.92]} />
-          <meshLambertMaterial color="#16181f" />
+      {/* STORE CLERK NPC (Vendedor con sudadera atendiendo la caja) */}
+      <group position={[12.5, 0.05, 9.0]} rotation={[0, 0.2, 0]} scale={0.92}>
+        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.48, 22]} />
+          <meshBasicMaterial color="#111318" transparent opacity={0.2} />
         </mesh>
-        <mesh position={[0, 0.98, 0]}>
-          <boxGeometry args={[0.96, 0.05, 0.96]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
-        {/* Stacked collector shoe boxes */}
-        <mesh position={[0, 1.15, 0]} rotation={[0, 0.18, 0]} castShadow>
-          <boxGeometry args={[0.62, 0.28, 0.42]} />
-          <meshLambertMaterial color="#2c3e73" />
-        </mesh>
-        <mesh position={[0.02, 1.42, -0.02]} rotation={[0, -0.22, 0]} castShadow>
-          <boxGeometry args={[0.56, 0.26, 0.38]} />
-          <meshLambertMaterial color="#16181f" />
-        </mesh>
-        <mesh position={[0, 1.66, 0]} rotation={[0, 0.08, 0]} castShadow>
-          <boxGeometry args={[0.42, 0.2, 0.24]} />
-          <meshLambertMaterial color="#e86a53" />
-        </mesh>
+        <AvatarMesh
+          avatar={{
+            skin: "#e2ab7e",
+            eyes: "happy",
+            hairStyle: "short",
+            hairColor: "#211e28",
+            outfit: "m-street",
+          }}
+        />
       </group>
 
       {/* 4 FLAGSHIP MANNEQUINS ON BLACK & GOLD PLINTHS */}
