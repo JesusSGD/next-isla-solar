@@ -141,18 +141,8 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "short") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.52} coverage={Math.PI * 0.5} />
-        {/* Soft natural hairline ridge well above eyebrows */}
-        <mesh
-          position={[0, 0.34, 0.16]}
-          rotation={[-0.25, 0, 0]}
-          scale={[1.1, 0.34, 0.52]}
-          castShadow
-        >
-          <sphereGeometry args={[0.23, 16, 12]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-        {/* Tidy sideburns */}
+        <ScalpBase color={color} tilt={-0.55} coverage={Math.PI * 0.5} />
+        {/* Tidy sideburns, clean open forehead (no bangs) */}
         {[-1, 1].map((s) => (
           <mesh
             key={s}
@@ -171,24 +161,24 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "side") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.48} coverage={Math.PI * 0.5} />
-        {/* Side-swept bangs resting cleanly on the upper forehead */}
+        <ScalpBase color={color} tilt={-0.46} coverage={Math.PI * 0.5} />
+        {/* Distinct swept bangs across forehead (unique to Flequillo) */}
         <mesh
-          position={[-0.08, 0.31, 0.2]}
-          rotation={[-0.2, 0.18, -0.24]}
-          scale={[1.18, 0.34, 0.46]}
+          position={[-0.06, 0.25, 0.24]}
+          rotation={[-0.1, 0.22, -0.34]}
+          scale={[1.35, 0.36, 0.45]}
           castShadow
         >
           <sphereGeometry args={[0.22, 16, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
         <mesh
-          position={[0.21, 0.27, 0.14]}
-          rotation={[-0.1, -0.25, -0.28]}
-          scale={[0.58, 0.65, 0.46]}
+          position={[0.19, 0.22, 0.2]}
+          rotation={[-0.08, -0.25, -0.4]}
+          scale={[0.68, 0.62, 0.44]}
           castShadow
         >
-          <sphereGeometry args={[0.16, 14, 12]} />
+          <sphereGeometry args={[0.17, 14, 12]} />
           <meshLambertMaterial color={color} />
         </mesh>
       </group>
@@ -225,22 +215,12 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "bob") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.48} coverage={Math.PI * 0.52} />
-        {/* Soft curved bangs above eyebrows */}
-        <mesh
-          position={[0, 0.32, 0.18]}
-          rotation={[-0.2, 0, 0]}
-          scale={[1.15, 0.34, 0.48]}
-          castShadow
-        >
-          <sphereGeometry args={[0.23, 16, 12]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-        {/* Snug cheek-framing bob sides */}
+        <ScalpBase color={color} tilt={-0.54} coverage={Math.PI * 0.52} />
+        {/* Clean parted cheek-framing bob sides (no bangs) */}
         {[-1, 1].map((s) => (
           <mesh
             key={s}
-            position={[s * 0.34, -0.08, -0.06]}
+            position={[s * 0.34, -0.06, -0.06]}
             rotation={[0, 0, s * 0.08]}
             scale={[0.8, 1, 0.92]}
             castShadow
@@ -265,22 +245,12 @@ function Hair({ style, color }: { style: HairStyleId; color: string }) {
   if (style === "long") {
     return (
       <group>
-        <ScalpBase color={color} tilt={-0.48} coverage={Math.PI * 0.52} />
-        {/* Soft front bangs above eyebrows */}
-        <mesh
-          position={[0, 0.32, 0.18]}
-          rotation={[-0.2, 0, 0]}
-          scale={[1.15, 0.34, 0.48]}
-          castShadow
-        >
-          <sphereGeometry args={[0.23, 16, 12]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-        {/* Flowing side locks */}
+        <ScalpBase color={color} tilt={-0.54} coverage={Math.PI * 0.52} />
+        {/* Clean parted flowing side locks (no bangs) */}
         {[-1, 1].map((s) => (
           <mesh
             key={s}
-            position={[s * 0.35, -0.26, -0.08]}
+            position={[s * 0.35, -0.24, -0.08]}
             rotation={[0, 0, s * 0.06]}
             scale={[0.78, 1, 0.88]}
             castShadow

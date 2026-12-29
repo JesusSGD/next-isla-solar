@@ -256,35 +256,41 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hair Color */}
-          {avatar.hairStyle !== "bald" && (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold tracking-wide text-gray-11 uppercase">
-                Color de cabello
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {HAIR_COLORS.map((color) => {
-                  const active = avatar.hairColor === color.hex;
-                  return (
-                    <button
-                      key={color.id}
-                      type="button"
-                      title={color.name}
-                      aria-label={color.name}
-                      aria-pressed={active}
-                      onClick={() => updateAvatar({ hairColor: color.hex })}
-                      className={`h-7 w-7 cursor-pointer rounded-full border-2 transition-transform hover:scale-105 ${
-                        active
-                          ? "scale-110 border-accent-9 ring-2 ring-accent-9/35"
-                          : "border-black/15"
-                      }`}
-                      style={{ backgroundColor: color.hex }}
-                    />
-                  );
-                })}
-              </div>
+          {/* Hair Color (always rendered to prevent layout shift when bald) */}
+          <div
+            className={`flex flex-col gap-1.5 transition-opacity ${
+              avatar.hairStyle === "bald"
+                ? "pointer-events-none opacity-35"
+                : ""
+            }`}
+            aria-disabled={avatar.hairStyle === "bald"}
+          >
+            <span className="text-xs font-semibold tracking-wide text-gray-11 uppercase">
+              Color de cabello
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {HAIR_COLORS.map((color) => {
+                const active = avatar.hairColor === color.hex;
+                return (
+                  <button
+                    key={color.id}
+                    type="button"
+                    disabled={avatar.hairStyle === "bald"}
+                    title={color.name}
+                    aria-label={color.name}
+                    aria-pressed={active}
+                    onClick={() => updateAvatar({ hairColor: color.hex })}
+                    className={`h-7 w-7 cursor-pointer rounded-full border-2 transition-transform hover:scale-105 ${
+                      active
+                        ? "scale-110 border-accent-9 ring-2 ring-accent-9/35"
+                        : "border-black/15"
+                    }`}
+                    style={{ backgroundColor: color.hex }}
+                  />
+                );
+              })}
             </div>
-          )}
+          </div>
 
           {/* Starter Outfit */}
           <div className="flex flex-col gap-1.5">
