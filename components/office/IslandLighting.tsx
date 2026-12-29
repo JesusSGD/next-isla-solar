@@ -77,7 +77,7 @@ export function IslandLighting({ phase }: { phase: SitePhase }) {
   const light = lighting[phase];
   const target = useMemo(() => {
     const center = new THREE.Object3D();
-    center.position.set(13, 0, 13);
+    center.position.set(16, 0, 16);
     return center;
   }, []);
   return (
@@ -95,10 +95,10 @@ export function IslandLighting({ phase }: { phase: SitePhase }) {
         intensity={light.intensity}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={18}
-        shadow-camera-bottom={-18}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
         shadow-normalBias={0.045}
         shadow-bias={-0.0003}
       />

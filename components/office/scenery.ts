@@ -281,9 +281,61 @@ export function buildIsland() {
       box(13.025, 0.61 + i * 0.53, 11.987, size, 0.61, size, fir, 0.4);
     }
   }
-  firTree(20.47, 21.16);
+  firTree(21.4, 28.8);
 
   firTree(6.67, 4.78);
+
+  // Boutique exterior building (x: 26..30, z: 21..26, facing west toward x=25, z=24)
+  function boutiqueExterior() {
+    // Base plinth
+    box(28.2, 0.14, 23.8, 4.6, 0.28, 5.4, "#e6d2b5");
+    // Back, north, south walls
+    box(30.25, 1.75, 23.8, 0.35, 3.2, 5.2, "#fff5e4");
+    box(28.2, 1.75, 21.35, 4.3, 3.2, 0.35, "#fff5e4");
+    box(28.2, 1.75, 26.25, 4.3, 3.2, 0.35, "#fff5e4");
+    // Warm interior glow backdrop
+    glow(29.9, 1.65, 23.8, 0.1, 2.6, 4.5, "#ffe4b8");
+    // Front facade pillars (west side, x = 26.1)
+    box(26.1, 1.75, 21.55, 0.38, 3.2, 0.55, "#f3dfbe");
+    box(26.1, 1.75, 26.05, 0.38, 3.2, 0.55, "#f3dfbe");
+    box(26.1, 1.75, 22.95, 0.3, 3.2, 0.28, "#f3dfbe");
+    box(26.1, 1.75, 25.05, 0.3, 3.2, 0.28, "#f3dfbe");
+    // Top lintel & cornice
+    box(26.1, 3.05, 23.8, 0.42, 0.6, 5.3, "#f3dfbe");
+    // Roof slab + trim
+    box(28.2, 3.45, 23.8, 4.85, 0.32, 5.65, "#c86d51");
+    box(28.2, 3.68, 23.8, 4.45, 0.18, 5.25, "#e08767");
+    // Striped boutique awning over storefront
+    for (let i = 0; i < 10; i++) {
+      box(
+        25.55,
+        2.62,
+        21.65 + i * 0.48,
+        0.95,
+        0.16,
+        0.46,
+        i % 2 === 0 ? "#d95b5b" : "#fff7ea",
+      );
+    }
+    // Signboard on roof facade
+    box(26.0, 4.05, 23.8, 0.22, 0.72, 3.4, "#241e42");
+    glow(25.86, 4.05, 23.8, 0.06, 0.52, 3.1, "#ffe59e");
+    // Double glass door frame at z=24
+    box(26.08, 1.35, 24.0, 0.16, 2.3, 1.6, "#7b4e34");
+    glow(26.0, 1.35, 24.0, 0.06, 2.05, 1.35, "#fff0cc");
+    // Welcome mat at SHOP_DOOR (25, 24)
+    box(25.1, 0.04, 24.0, 0.95, 0.05, 1.35, "#d95b5b");
+    box(25.1, 0.068, 24.0, 0.75, 0.02, 1.1, "#ffe4a8");
+    // Potted plants flanking door
+    for (const z of [22.6, 25.4]) {
+      box(25.45, 0.32, z, 0.48, 0.52, 0.48, "#b56945");
+      box(25.45, 0.78, z, 0.62, 0.52, 0.62, fir);
+    }
+    // Storefront display windows (glass)
+    glass.push([26.08, 1.45, 22.25, 0.08, 2.1, 1.05, "#bceeff"]);
+    glass.push([26.08, 1.45, 25.55, 0.08, 2.1, 0.85, "#bceeff"]);
+  }
+  boutiqueExterior();
 
   const glass: Block[] = [];
   const start = blocks.length;

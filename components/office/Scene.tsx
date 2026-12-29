@@ -17,6 +17,7 @@ import * as THREE from "three";
 import {
   center,
   side,
+  SHOP_DOOR,
   tossMs,
   facing,
   open,
@@ -27,9 +28,10 @@ import {
   type Player,
 } from "@/lib/office/world";
 import type { SitePhase } from "@/utils/sgd-phase";
+import { AvatarMesh } from "./AvatarMesh";
 import { Mandarin } from "./Mandarin";
 import { Power } from "./Power";
-import { HelmetScreen, Beacon } from "./Screens";
+import { Beacon } from "./Screens";
 import { IslandLighting } from "./IslandLighting";
 import { buildIsland, type Block } from "./scenery";
 
@@ -39,11 +41,7 @@ const lightColors = {
   tile: "#bfffea",
 };
 const { blocks, lights, glass } = buildIsland();
-const shirts = ["#4015ca", "#018880", "#f15c40", "#de9a36"];
-const cream = "#fff9ee",
-  brass = "#debc7a",
-  cyan = "#58f9ff",
-  dark = "#201e40";
+const dark = "#201e40";
 const boxGeometry = new THREE.BoxGeometry();
 const matte = new THREE.MeshLambertMaterial();
 const bright = new THREE.MeshBasicMaterial();
@@ -86,54 +84,6 @@ function Cubes({
   );
 }
 
-function costume(color: string) {
-  const body: Block[] = [
-    [0, 0.84, 0, 0.72, 0.67, 0.49, cream],
-    [0, 0.62, 0, 0.78, 0.13, 0.55, dark],
-    [0, 0.65, 0.29, 0.22, 0.14, 0.08, brass],
-    [0, 0.94, 0.26, 0.41, 0.29, 0.065, color],
-    [0, 0.98, 0.303, 0.23, 0.045, 0.02, cyan],
-    [0, 0.98, -0.36, 0.64, 0.71, 0.38, dark],
-    [0, 0.96, -0.5, 0.54, 0.55, 0.23, color],
-  ];
-  const helmet: Block[] = [
-    [0, 0, -0.055, 1.31, 1.25, 1.01, cream],
-    [0, 0, -0.04, 1.14, 1.37, 0.92, cream],
-    [0, 0, 0.465, 1.23, 1.21, 0.17, dark],
-    [0, 0, 0.543, 1.12, 1.12, 0.047, "#347293"],
-    [0, 0.676, 0.1, 0.52, 0.09, 0.45, color],
-    [0, -0.63, 0.37, 0.53, 0.074, 0.21, dark],
-    [0, -0.623, 0.486, 0.25, 0.043, 0.03, cyan],
-    [0, 0.02, -0.57, 0.86, 0.57, 0.08, "#abbcd4"],
-    [0, 0, -0.62, 0.74, 0.25, 0.045, color],
-    [-0.53, 0.77, -0.13, 0.064, 0.5, 0.069, dark],
-    [-0.53, 1.037, -0.13, 0.165, 0.165, 0.165, brass],
-  ];
-  for (const s of [-1, 1]) {
-    helmet.push(
-      [s * 0.69, 0, -0.035, 0.15, 0.72, 0.62, dark],
-      [s * 0.78, 0, -0.036, 0.09, 0.56, 0.5, color],
-      [s * 0.839, 0, -0.036, 0.049, 0.28, 0.25, cyan],
-      [s * 0.707, 0.02, 0.28, 0.075, 0.16, 0.08, brass],
-    );
-    for (const j of [-1, 1])
-      helmet.push([s * 0.495, j * 0.495, 0.593, 0.064, 0.064, 0.035, dark]);
-  }
-  const arm: Block[] = [
-    [0, -0.19, 0, 0.254, 0.42, 0.33, cream],
-    [0, -0.1, 0, 0.28, 0.18, 0.37, color],
-    [0, -0.398, 0, 0.266, 0.097, 0.344, brass],
-    [0, -0.532, 0.038, 0.252, 0.21, 0.29, dark],
-    [0, -0.529, 0.145, 0.25, 0.152, 0.17, cream],
-  ];
-  const leg: Block[] = [
-    [0, -0.15, 0, 0.288, 0.336, 0.38, cream],
-    [0, -0.341, 0.028, 0.305, 0.122, 0.44, color],
-    [0, -0.421, 0.054, 0.32, 0.177, 0.469, dark],
-    [0, -0.49, 0.054, 0.32, 0.061, 0.473, brass],
-  ];
-  return { body, helmet, arm, leg };
-}
 export type Snapshot = { players: Player[]; offset: number };
 type Props = Snapshot & {
   phase: SitePhase;
@@ -141,6 +91,7 @@ type Props = Snapshot & {
   me: string;
   reduced: boolean;
   move: (tile: Tile) => void;
+  onEnterShop: () => void;
   zoom: number;
   reset: number;
 
@@ -150,7 +101,6 @@ function Avatar({ player, settings }: { player: Player; settings: Props }) {
   const root = useRef<THREE.Group>(null);
   const limbs = useRef<THREE.Group>(null);
   const point = useMemo(() => new THREE.Vector3(), []);
-  const outfit = useMemo(() => costume(shirts[player.shirt]), [player.shirt]);
   const { labels, offset, reduced, me } = settings;
   useFrame(({ camera, size }) => {
     const now = Date.now() + offset;
@@ -234,21 +184,7 @@ function Avatar({ player, settings }: { player: Player; settings: Props }) {
           <meshBasicMaterial color={lightColors.ring} />
         </mesh>
       )}
-      <Cubes parts={outfit.body} />
-      <group position={[0, 1.945, 0]} rotation={[-0.31, 0, 0]}>
-        <Cubes parts={outfit.helmet} />
-        <HelmetScreen src={player.photo} />
-      </group>
-      <group ref={limbs}>
-        {[-1, 1].flatMap((sign) => [
-          <group key={"a" + sign} position={[sign * 0.481, 1.1, 0]}>
-            <Cubes parts={outfit.arm} />
-          </group>,
-          <group key={"l" + sign} position={[sign * 0.16, 0.51, 0]}>
-            <Cubes parts={outfit.leg} />
-          </group>,
-        ])}
-      </group>
+      <AvatarMesh avatar={player.avatar} limbsRef={limbs} />
     </group>
   );
 }
@@ -290,9 +226,9 @@ function frameRoom(
   height: number,
   zoom: number,
 ) {
-  camera.position.set(center + 24, 20.55, center + 24);
-  camera.lookAt(center, 1.65, center);
-  camera.zoom = Math.min(width / 33, height / 28) * zoom;
+  camera.position.set(16 + 28, 23.5, 16 + 28);
+  camera.lookAt(16, 1.65, 16);
+  camera.zoom = Math.min(width / 38, height / 32) * zoom;
 }
 function Lens({ zoom }: { zoom: number }) {
   const { camera, size, gl } = useThree();
@@ -361,15 +297,19 @@ function Lens({ zoom }: { zoom: number }) {
   return null;
 }
 
-function Floor({ move }: Pick<Props, "move">) {
+function Floor({
+  move,
+  onEnterShop,
+}: Pick<Props, "move" | "onEnterShop">) {
   const [cursor, setCursor] = useState<Tile>();
+  const [shopHover, setShopHover] = useState(false);
   function target(e: ThreeEvent<MouseEvent>) {
     return { x: Math.round(e.point.x), z: Math.round(e.point.z) };
   }
   return (
     <>
       <mesh
-        position={[center, 0.08, center]}
+        position={[side / 2, 0.08, side / 2]}
         rotation={[-Math.PI / 2, 0, 0]}
         onPointerMove={(e) => {
           const tile = target(e);
@@ -380,8 +320,40 @@ function Floor({ move }: Pick<Props, "move">) {
           if (e.delta < 6) move(target(e));
         }}
       >
-        <planeGeometry args={[side, side]} />
+        <planeGeometry args={[side + 4, side + 4]} />
         <meshBasicMaterial visible={false} />
+      </mesh>
+      {/* Interactive Boutique entrance hitbox */}
+      <mesh
+        position={[28.1, 2.0, 23.8]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setShopHover(true);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          setShopHover(false);
+          document.body.style.cursor = "";
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (e.delta < 6) onEnterShop();
+        }}
+      >
+        <boxGeometry args={[4.8, 4.2, 5.6]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
+      {/* Glowing ring at Boutique Door */}
+      <mesh
+        position={[SHOP_DOOR.x, 0.095, SHOP_DOOR.z]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <ringGeometry args={[0.55, 0.72, 24]} />
+        <meshBasicMaterial
+          color={shopHover ? "#ffdf6b" : "#ff9b54"}
+          transparent
+          opacity={shopHover ? 0.95 : 0.65}
+        />
       </mesh>
       {seats.map(({ x, z }) => (
         <mesh
@@ -421,7 +393,7 @@ export default function Scene(props: Props) {
       shadows="percentage"
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true }}
-      camera={{ near: 0.1, far: 90 }}
+      camera={{ near: 0.1, far: 120 }}
       fallback={<span role="alert">{props.fallback}</span>}
     >
       <Lens key={props.reset} zoom={props.zoom} />
@@ -432,7 +404,7 @@ export default function Scene(props: Props) {
       <Power reduced={props.reduced} />
       <Beacon />
       <Weather reduced={props.reduced} />
-      <Floor move={props.move} />
+      <Floor move={props.move} onEnterShop={props.onEnterShop} />
       {props.players.map(
         (player) =>
           player.mandarin && (

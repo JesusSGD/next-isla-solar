@@ -27,7 +27,8 @@ export const lanterns = [
   [20, 5],
   [23, 10],
   [24, 17],
-  [20, 19],
+  [23.2, 21.8],
+  [23.2, 26.2],
   [18, 24.9],
   [12, 25.6],
   [6, 24.6],
@@ -199,16 +200,32 @@ export function garden(box: Place, glow: Place) {
   for (let x = -2; x <= side + 1; x++)
     for (let z = -2; z <= side + 1; z++) {
       const r = Math.hypot(x - center, z - center);
+      const rShop = Math.hypot(x - 25.5, z - 25.5);
+      const rBridge = Math.hypot(x - 20.5, z - 20.5);
       const hash = noise(x, z);
       const water =
-        (z >= 25 && Math.abs(x - 9) < 2) || (x >= 25 && Math.abs(z - 10) < 2);
-      if (r > 14.7 + hash * 0.69 && !water) continue;
+        (z >= 25 && z <= 27 && Math.abs(x - 9) < 2) ||
+        (x >= 25 && x <= 27 && Math.abs(z - 10) < 2);
+      const onMain = r <= 14.7 + hash * 0.69;
+      const onShop = rShop <= 7.2 + hash * 0.45;
+      const onBridge =
+        x >= 17 && x <= 25 && z >= 17 && z <= 25 && rBridge <= 6.1 + hash * 0.35;
+      if (!onMain && !onShop && !onBridge && !water) continue;
       if (water && (x > 27 || z > 27)) continue;
-      const depth = 1.35 + Math.max(0, 15 - r) * 0.664 + noise(z, x) * 1.56;
+      const effR = onMain
+        ? r
+        : onShop
+          ? Math.max(8, rShop * 2)
+          : Math.max(9, rBridge * 2.1);
+      const depth =
+        1.35 + Math.max(0, 15 - effR) * 0.664 + noise(z, x) * 1.56;
       box(x, -0.24 - depth / 2, z, 1.001, depth, 1.001, pick(cliff, x, z));
       box(x, -0.37, z, 1.012, 0.38, 1.012, "#608841");
       box(x, -0.108, z, 0.997, 0.216, 0.997, pick(moss, x, z));
-      if (r > 12.5) {
+      const isEdge =
+        (onMain && r > 12.5 && !onShop && !onBridge) ||
+        (onShop && rShop > 5.7 && !onMain && !onBridge);
+      if (isEdge) {
         box(x, -0.76, z, 1.014, 0.43, 1.014, "#deb073");
         if (hash > 0.38) {
           box(x, -depth - 0.61, z, 0.74, 1.16, 0.74, "#945638");
@@ -218,10 +235,12 @@ export function garden(box: Place, glow: Place) {
           const length = Math.floor(hash * 14);
           for (let j = 0; j < length; j++) {
             const w = 0.45 - j * 0.021;
+            const cx = onShop && !onMain ? 25.5 : center;
+            const cz = onShop && !onMain ? 25.5 : center;
             box(
-              x + (x - center) / 17 + 0.1 * Math.sin(j),
+              x + (x - cx) / 17 + 0.1 * Math.sin(j),
               -0.18 - j * 0.22,
-              z + (z - center) / 17,
+              z + (z - cz) / 17,
               w,
               0.3,
               w,
@@ -231,8 +250,10 @@ export function garden(box: Place, glow: Place) {
           }
         }
       }
+      const shopCourtyard = x >= 21 && x <= 30 && z >= 21 && z <= 27;
       const deck =
         tableAt({ x, z }) ||
+        shopCourtyard ||
         (x <= 3 && z >= 7 && z <= 18) ||
         (z >= 2 && z <= 4 && x >= 9 && x <= 19) ||
         (x >= 22 && x <= 24 && z >= 6 && z <= 10) ||
@@ -246,11 +267,15 @@ export function garden(box: Place, glow: Place) {
           z === 13 ||
           (x === 4 && z >= 7 && z <= 18) ||
           (z === 5 && x >= 8 && x <= 19) ||
-          (z === 19 && x >= 8 && x <= 18));
+          (z === 19 && x >= 8 && x <= 20) ||
+          (Math.abs(x - z) <= 1 && x >= 17 && x <= 24) ||
+          (z === 24 && x >= 20 && x <= 25));
       if (deck || path) {
-        const color = deck
-          ? pick(["#da9d61", "#ddab6a", "#edbb79"], x, z)
-          : pick(["#ffe3a9", "#f3cd8a", "#ffdda1"], x, z);
+        const color = shopCourtyard
+          ? pick(["#f5dfc2", "#edd1af", "#f8e6ce"], x, z)
+          : deck
+            ? pick(["#da9d61", "#ddab6a", "#edbb79"], x, z)
+            : pick(["#ffe3a9", "#f3cd8a", "#ffdda1"], x, z);
         box(
           x,
           0.011,
@@ -260,8 +285,14 @@ export function garden(box: Place, glow: Place) {
           deck ? 0.985 : 0.92,
           color,
         );
-        if (deck) box(x - 0.22, 0.024, z, 0.019, 0.005, 0.96, "#b9824f");
-      } else if (!water && r > 13.32 && hash > 0.26) {
+        if (deck && !shopCourtyard)
+          box(x - 0.22, 0.024, z, 0.019, 0.005, 0.96, "#b9824f");
+      } else if (
+        !water &&
+        ((onMain && r > 13.32 && !onShop && !onBridge) ||
+          (onShop && rShop > 6.1 && !onMain && !onBridge)) &&
+        hash > 0.26
+      ) {
         bush(x, 0.12, z, 0.55 + hash * 0.63);
       } else if (!water && hash > 0.36) {
         box(x - 0.23, 0.028, z + 0.26, 0.21, 0.055, 0.12, "#c9e571");
@@ -301,8 +332,8 @@ export function garden(box: Place, glow: Place) {
     [18.7, -0.35, 2.31],
     [20.92, 1.95, 2.33],
     [25.54, 5.92, 1.35],
-    [25, 19.43, 2.67],
-    [20.9, 24.77, 1.79],
+    [29.8, 28.4, 2.2],
+    [22.4, 29.8, 1.9],
   ])
     orchard(x, z, h);
   for (const [x, z] of lanterns) lantern(x, z);

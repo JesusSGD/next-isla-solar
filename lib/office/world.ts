@@ -1,6 +1,11 @@
+import { DEFAULT_AVATAR, type AvatarConfig } from "./avatar";
+
 export type Tile = { x: number; z: number };
-export const side = 27;
-export const center = (side - 1) / 2;
+export const side = 35;
+export const center = 13;
+export const SHOP_DOOR: Tile = { x: 25, z: 24 };
+export const isShopDoor = (tile: Tile) =>
+  tile.x === SHOP_DOOR.x && tile.z === SHOP_DOOR.z;
 export const stepMs = 225;
 export const desks = [8, 11, 14, 17];
 export const sofas = [10, 12, 14, 16, 18];
@@ -44,6 +49,9 @@ export function tableAt({ x, z }: Tile) {
       : dz < table.places && dx < 1;
   });
 }
+export function inBoutiqueBuilding({ x, z }: Tile) {
+  return x >= 26 && x <= 30 && z >= 21 && z <= 26;
+}
 export function open(tile: Tile) {
   const { x, z } = tile;
   if (
@@ -52,14 +60,20 @@ export function open(tile: Tile) {
     x < 0 ||
     x >= side ||
     z < 0 ||
-    z >= side ||
-    Math.hypot(x - center, z - center) > 13.25
+    z >= side
   )
     return false;
+  const inMain = Math.hypot(x - center, z - center) <= 13.25;
+  const inBoutiquePlaza =
+    Math.hypot(x - 25.5, z - 25.5) <= 6.2 ||
+    (x >= 18 && x <= 25 && z >= 18 && z <= 25 && Math.hypot(x - 21, z - 21) <= 5.5);
+  if (!inMain && !inBoutiquePlaza) return false;
+  if (inBoutiqueBuilding(tile)) return false;
   if (z < 4 || (x <= 7 && z <= 6) || (x <= 2 && z <= 18)) return false;
   if ((x >= 24 && z <= 17) || (x === 23 && z <= 10) || (x >= 20 && z <= 5))
     return false;
-  if ((x <= 5 && z >= 19) || (x >= 20 && z >= 19) || z > 24) return false;
+  if (x <= 5 && z >= 19) return false;
+  if (!inBoutiquePlaza && z > 24) return false;
   return !tableAt(tile);
 }
 export const arrivals: Tile[] = [
@@ -146,10 +160,12 @@ export type Player = {
   pose: "wave" | "dance" | "idle";
   posed: number;
   shirt: number;
+  avatar: AvatarConfig;
   faceCode: string;
   photo?: string;
   speech?: { text: string; until: number };
 };
+export { DEFAULT_AVATAR };
 export function position(player: Player, now: number) {
   const { path, started } = player;
   const progress = Math.min(
