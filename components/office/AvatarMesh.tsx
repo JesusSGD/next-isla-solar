@@ -4,7 +4,9 @@ import { useMemo, type RefObject } from "react";
 import * as THREE from "three";
 import {
   DEFAULT_AVATAR,
-  getOutfit,
+  getBottom,
+  getShoes,
+  getTop,
   type AvatarConfig,
   type EyeStyleId,
   type HairStyleId,
@@ -239,12 +241,22 @@ export function AvatarMesh({
   topColorOverride?: string;
 }) {
   const safeAvatar = avatar ?? DEFAULT_AVATAR;
-  const baseOutfit = getOutfit(safeAvatar.outfit);
-  const outfit = topColorOverride
-    ? { ...baseOutfit, topColor: topColorOverride }
-    : baseOutfit;
+  const baseTop = getTop(safeAvatar.top);
+  const top = topColorOverride
+    ? { ...baseTop, color: topColorOverride, sleeveColor: topColorOverride }
+    : baseTop;
+  const bottom = getBottom(safeAvatar.bottom);
+  const shoes = getShoes(safeAvatar.shoes);
   const skin = mannequin ? "#ede4d8" : safeAvatar.skin;
-  const sleeveColor = outfit.topColor;
+  const sleeveColor = top.sleeveColor ?? top.color;
+  const isDress = top.style === "dress";
+  const isFullPants =
+    !isDress &&
+    (bottom.style === "pants" ||
+      bottom.style === "cargo" ||
+      bottom.style === "joggers");
+  const isShorts = !isDress && bottom.style === "shorts";
+  const isSkirt = !isDress && bottom.style === "skirt";
 
   return (
     <group>
@@ -307,68 +319,105 @@ export function AvatarMesh({
         {/* Main rounded torso */}
         <mesh scale={[1.05, 1, 0.74]} castShadow>
           <cylinderGeometry args={[0.31, 0.29, 0.68, 18]} />
-          <meshLambertMaterial color={outfit.topColor} />
+          <meshLambertMaterial color={top.color} />
         </mesh>
         {/* Rounded shoulders */}
         <mesh position={[0, 0.32, 0]} scale={[1.06, 0.45, 0.74]} castShadow>
           <sphereGeometry args={[0.31, 18, 12]} />
-          <meshLambertMaterial color={outfit.topColor} />
+          <meshLambertMaterial color={top.color} />
         </mesh>
-        {/* Outfit details */}
-        {(outfit.topStyle === "overshirt" ||
-          outfit.topStyle === "blazer" ||
-          outfit.topStyle === "jacket") && (
+        {/* Top details */}
+        {(top.style === "overshirt" ||
+          top.style === "blazer" ||
+          top.style === "jacket") && (
           <mesh position={[0, 0.02, 0.22]} castShadow>
             <boxGeometry args={[0.2, 0.56, 0.04]} />
-            <meshLambertMaterial color={outfit.accentColor} />
+            <meshLambertMaterial color={top.accentColor} />
           </mesh>
         )}
-        {outfit.topStyle === "hoodie" && (
+        {top.style === "varsity" && (
+          <>
+            {/* Center snap placket */}
+            <mesh position={[0, 0.0, 0.225]} castShadow>
+              <boxGeometry args={[0.075, 0.6, 0.035]} />
+              <meshLambertMaterial color={top.accentColor} />
+            </mesh>
+            {/* Varsity collar trim */}
+            <mesh position={[0, 0.33, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.155, 0.038, 8, 16]} />
+              <meshLambertMaterial color={top.accentColor} />
+            </mesh>
+            {/* Varsity hem band */}
+            <mesh position={[0, -0.28, 0]} scale={[1.06, 1, 0.755]}>
+              <cylinderGeometry args={[0.295, 0.295, 0.08, 18]} />
+              <meshLambertMaterial color={top.accentColor} />
+            </mesh>
+          </>
+        )}
+        {top.style === "striped" &&
+          [0.14, -0.02, -0.18].map((y) => (
+            <mesh key={y} position={[0, y, 0]} scale={[1.06, 1, 0.75]}>
+              <cylinderGeometry args={[0.312, 0.304, 0.072, 18]} />
+              <meshLambertMaterial color={top.accentColor} />
+            </mesh>
+          ))}
+        {top.style === "hoodie" && (
           <>
             <mesh position={[0, -0.14, 0.23]} scale={[1, 0.8, 0.5]} castShadow>
               <boxGeometry args={[0.36, 0.2, 0.08]} />
-              <meshLambertMaterial color={outfit.topColor} />
+              <meshLambertMaterial color={top.color} />
             </mesh>
             <mesh position={[0, 0.28, -0.22]} scale={[1.1, 0.7, 0.7]} castShadow>
               <sphereGeometry args={[0.2, 12, 10]} />
-              <meshLambertMaterial color={outfit.topColor} />
+              <meshLambertMaterial color={top.color} />
             </mesh>
             {[-0.07, 0.07].map((x) => (
               <mesh key={x} position={[x, 0.12, 0.24]}>
                 <cylinderGeometry args={[0.012, 0.012, 0.22, 6]} />
-                <meshBasicMaterial color={outfit.accentColor} />
+                <meshBasicMaterial color={top.accentColor} />
               </mesh>
             ))}
           </>
         )}
-        {outfit.topStyle === "shirt" && (
+        {top.style === "shirt" && (
           <mesh position={[0, 0.26, 0.21]}>
             <boxGeometry args={[0.22, 0.08, 0.05]} />
-            <meshLambertMaterial color={outfit.accentColor} />
+            <meshLambertMaterial color={top.accentColor} />
           </mesh>
         )}
-        {(outfit.topStyle === "sweater" || outfit.topStyle === "blouse") && (
+        {(top.style === "sweater" || top.style === "blouse") && (
           <mesh position={[0, 0.32, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.15, 0.04, 8, 16]} />
-            <meshLambertMaterial color={outfit.accentColor} />
+            <meshLambertMaterial color={top.accentColor} />
           </mesh>
         )}
         {/* Waistband / belt / skirt / dress flare */}
-        {outfit.bottomStyle === "dress" || outfit.bottomStyle === "skirt" ? (
+        {isDress ? (
           <>
             <mesh position={[0, -0.32, 0]} scale={[1.05, 1, 0.82]} castShadow>
               <cylinderGeometry args={[0.28, 0.3, 0.08, 18]} />
-              <meshLambertMaterial color={outfit.accentColor} />
+              <meshLambertMaterial color={top.accentColor} />
             </mesh>
             <mesh position={[0, -0.5, 0]} scale={[1.08, 1, 0.86]} castShadow>
               <cylinderGeometry args={[0.29, 0.42, 0.38, 18]} />
-              <meshLambertMaterial color={outfit.bottomColor} />
+              <meshLambertMaterial color={top.color} />
+            </mesh>
+          </>
+        ) : isSkirt ? (
+          <>
+            <mesh position={[0, -0.32, 0]} scale={[1.05, 1, 0.82]} castShadow>
+              <cylinderGeometry args={[0.28, 0.3, 0.08, 18]} />
+              <meshLambertMaterial color={bottom.accentColor ?? bottom.color} />
+            </mesh>
+            <mesh position={[0, -0.5, 0]} scale={[1.08, 1, 0.86]} castShadow>
+              <cylinderGeometry args={[0.29, 0.42, 0.38, 18]} />
+              <meshLambertMaterial color={bottom.color} />
             </mesh>
           </>
         ) : (
           <mesh position={[0, -0.34, 0]} scale={[1.04, 1, 0.76]} castShadow>
             <cylinderGeometry args={[0.29, 0.29, 0.14, 18]} />
-            <meshLambertMaterial color={outfit.bottomColor} />
+            <meshLambertMaterial color={bottom.color} />
           </mesh>
         )}
       </group>
@@ -386,7 +435,7 @@ export function AvatarMesh({
             <mesh position={[0, -0.36, 0]} castShadow>
               <capsuleGeometry args={[0.088, 0.18, 8, 12]} />
               <meshLambertMaterial
-                color={outfit.shortSleeves ? skin : sleeveColor}
+                color={top.shortSleeves ? skin : sleeveColor}
               />
             </mesh>
             {/* Rounded hand */}
@@ -400,28 +449,86 @@ export function AvatarMesh({
             <mesh position={[0, -0.16, 0]} castShadow>
               <capsuleGeometry args={[0.115, 0.2, 8, 12]} />
               <meshLambertMaterial
-                color={
-                  outfit.bottomStyle === "pants" ||
-                  outfit.bottomStyle === "shorts"
-                    ? outfit.bottomColor
-                    : skin
-                }
+                color={isFullPants || isShorts ? bottom.color : skin}
               />
             </mesh>
             {/* Lower leg */}
             <mesh position={[0, -0.38, 0]} castShadow>
               <capsuleGeometry args={[0.102, 0.18, 8, 12]} />
-              <meshLambertMaterial
-                color={
-                  outfit.bottomStyle === "pants" ? outfit.bottomColor : skin
-                }
-              />
+              <meshLambertMaterial color={isFullPants ? bottom.color : skin} />
             </mesh>
-            {/* Rounded shoe */}
-            <mesh position={[0, -0.54, 0.06]} scale={[1, 0.65, 1.45]} castShadow>
-              <sphereGeometry args={[0.12, 12, 10]} />
-              <meshLambertMaterial color={outfit.shoeColor} />
-            </mesh>
+            {/* Cargo side pockets */}
+            {!isDress && bottom.style === "cargo" && (
+              <mesh position={[sign * 0.11, -0.18, 0.01]} castShadow>
+                <boxGeometry args={[0.042, 0.14, 0.11]} />
+                <meshLambertMaterial
+                  color={bottom.accentColor ?? bottom.color}
+                />
+              </mesh>
+            )}
+            {/* Jogger sporty side stripe */}
+            {!isDress && bottom.style === "joggers" && (
+              <mesh position={[sign * 0.108, -0.27, 0]}>
+                <boxGeometry args={[0.022, 0.42, 0.034]} />
+                <meshBasicMaterial color={bottom.accentColor ?? "#ffffff"} />
+              </mesh>
+            )}
+            {/* Footwear */}
+            {shoes.style === "sandal" ? (
+              <group>
+                {/* Bare foot */}
+                <mesh
+                  position={[0, -0.535, 0.055]}
+                  scale={[0.96, 0.56, 1.38]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.112, 12, 10]} />
+                  <meshLambertMaterial color={skin} />
+                </mesh>
+                {/* Sandal sole */}
+                <mesh
+                  position={[0, -0.585, 0.058]}
+                  scale={[1.02, 0.22, 1.46]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.12, 12, 10]} />
+                  <meshLambertMaterial color={shoes.soleColor ?? shoes.color} />
+                </mesh>
+                {/* Instep strap */}
+                <mesh position={[0, -0.525, 0.095]} castShadow>
+                  <boxGeometry args={[0.21, 0.04, 0.075]} />
+                  <meshLambertMaterial color={shoes.color} />
+                </mesh>
+              </group>
+            ) : (
+              <group>
+                {/* Boot ankle cuff */}
+                {shoes.style === "boot" && (
+                  <mesh position={[0, -0.44, 0]} castShadow>
+                    <cylinderGeometry args={[0.112, 0.118, 0.18, 12]} />
+                    <meshLambertMaterial color={shoes.color} />
+                  </mesh>
+                )}
+                {/* Main shoe upper */}
+                <mesh
+                  position={[0, -0.535, 0.06]}
+                  scale={[1, shoes.style === "loafer" ? 0.56 : 0.64, 1.45]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.12, 12, 10]} />
+                  <meshLambertMaterial color={shoes.color} />
+                </mesh>
+                {/* Contrasting sole */}
+                <mesh
+                  position={[0, -0.585, 0.06]}
+                  scale={[1.03, 0.24, 1.48]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.12, 12, 10]} />
+                  <meshLambertMaterial color={shoes.soleColor ?? shoes.color} />
+                </mesh>
+              </group>
+            )}
           </group>,
         ])}
       </group>

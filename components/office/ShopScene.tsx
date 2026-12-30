@@ -6,12 +6,17 @@ import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import {
+  BOTTOMS,
   DEFAULT_AVATAR,
-  OUTFITS,
-  getOutfit,
+  SHOES,
+  TOPS,
+  getBottom,
+  getShoes,
+  getTop,
   type AvatarConfig,
-  type OutfitGender,
-  type OutfitId,
+  type BottomId,
+  type ShoeId,
+  type TopId,
 } from "@/lib/office/avatar";
 import { AvatarMesh } from "./AvatarMesh";
 
@@ -482,12 +487,38 @@ function WalkableShopAvatar({
 const MANNEQUINS: {
   pos: [number, number, number];
   rotY: number;
-  outfit: OutfitId;
+  top: TopId;
+  bottom: BottomId;
+  shoes: ShoeId;
 }[] = [
-  { pos: [4, 0.28, 3], rotY: 0.45, outfit: "m-street" },
-  { pos: [11, 0.28, 3], rotY: -0.45, outfit: "f-street" },
-  { pos: [4, 0.28, 7], rotY: 0.7, outfit: "f-chic" },
-  { pos: [11, 0.28, 6], rotY: -0.8, outfit: "m-formal" },
+  {
+    pos: [4, 0.28, 3],
+    rotY: 0.45,
+    top: "varsity-red",
+    bottom: "joggers-black",
+    shoes: "sneakers-black",
+  },
+  {
+    pos: [11, 0.28, 3],
+    rotY: -0.45,
+    top: "jacket-black",
+    bottom: "jeans-light",
+    shoes: "sneakers-white",
+  },
+  {
+    pos: [4, 0.28, 7],
+    rotY: 0.7,
+    top: "blouse-lavender",
+    bottom: "skirt-cream",
+    shoes: "sneakers-coral",
+  },
+  {
+    pos: [11, 0.28, 6],
+    rotY: -0.8,
+    top: "blazer-charcoal",
+    bottom: "slacks-charcoal",
+    shoes: "loafers-brown",
+  },
 ];
 
 function FlagshipStoreWorld({
@@ -901,7 +932,9 @@ function FlagshipStoreWorld({
             eyes: "happy",
             hairStyle: "short",
             hairColor: "#211e28",
-            outfit: "m-street",
+            top: "hoodie-navy",
+            bottom: "jeans-dark",
+            shoes: "sneakers-white",
           }}
           topColorOverride="#16181f"
         />
@@ -920,7 +953,12 @@ function FlagshipStoreWorld({
           </mesh>
           <group scale={0.82}>
             <AvatarMesh
-              avatar={{ ...DEFAULT_AVATAR, outfit: m.outfit }}
+              avatar={{
+                ...DEFAULT_AVATAR,
+                top: m.top,
+                bottom: m.bottom,
+                shoes: m.shoes,
+              }}
               mannequin
             />
           </group>
@@ -994,20 +1032,32 @@ function FlagshipStoreWorld({
   );
 }
 
+type ClothingTab = "top" | "bottom" | "shoes";
+
+const CLOTHING_TABS: {
+  id: ClothingTab;
+  icon: string;
+  label: string;
+  count: number;
+}[] = [
+  { id: "top", icon: "👕", label: "Superior", count: TOPS.length },
+  { id: "bottom", icon: "👖", label: "Pantalones", count: BOTTOMS.length },
+  { id: "shoes", icon: "👟", label: "Zapatos", count: SHOES.length },
+];
+
 export function ShopScene({
   avatar,
-  onSelectOutfit,
+  onUpdateClothing,
   onExit,
 }: {
   avatar: AvatarConfig;
-  onSelectOutfit: (outfit: OutfitId) => void;
+  onUpdateClothing: (
+    patch: Partial<Pick<AvatarConfig, "top" | "bottom" | "shoes">>,
+  ) => void;
   onExit: () => void;
 }) {
   const [panelOpen, setPanelOpen] = useState(false);
-  const [previewOutfit, setPreviewOutfit] = useState<OutfitId>(avatar.outfit);
-  const [genderTab, setGenderTab] = useState<OutfitGender>(
-    avatar.outfit.startsWith("f-") ? "mujer" : "hombre",
-  );
+  const [activeTab, setActiveTab] = useState<ClothingTab>("top");
   const [zoom, setZoom] = useState(1);
 
   const walkRef = useRef<WalkState>({
@@ -1015,16 +1065,40 @@ export function ShopScene({
     started: Date.now(),
   });
   const markerLockedRef = useRef(false);
+  const lastNonDressTopRef = useRef<TopId>(
+    getTop(avatar.top).style === "dress" ? "blouse-lavender" : avatar.top,
+  );
 
-  const filteredOutfits = useMemo(
-    () => OUTFITS.filter((o) => o.gender === genderTab),
-    [genderTab],
-  );
-  const previewAvatar = useMemo(
-    () => ({ ...avatar, outfit: previewOutfit }),
-    [avatar, previewOutfit],
-  );
-  const previewSpec = getOutfit(previewOutfit);
+  const currentTop = getTop(avatar.top);
+  const currentBottom = getBottom(avatar.bottom);
+  const currentShoes = getShoes(avatar.shoes);
+  const wearingDress = currentTop.style === "dress";
+
+  const activeItemTitle = useMemo(() => {
+    if (activeTab === "top") return currentTop.name;
+    if (activeTab === "bottom")
+      return wearingDress ? currentTop.name : currentBottom.name;
+    return currentShoes.name;
+  }, [activeTab, currentTop, currentBottom, currentShoes, wearingDress]);
+
+  function selectTop(topId: TopId) {
+    if (getTop(topId).style !== "dress") {
+      lastNonDressTopRef.current = topId;
+    }
+    onUpdateClothing({ top: topId });
+  }
+
+  function selectBottom(bottomId: BottomId) {
+    if (wearingDress) {
+      onUpdateClothing({ top: lastNonDressTopRef.current, bottom: bottomId });
+    } else {
+      onUpdateClothing({ bottom: bottomId });
+    }
+  }
+
+  function selectShoes(shoeId: ShoeId) {
+    onUpdateClothing({ shoes: shoeId });
+  }
 
   function walkTo(goal: Tile) {
     const now = Date.now();
@@ -1039,8 +1113,6 @@ export function ShopScene({
   }
 
   function openWardrobe() {
-    setPreviewOutfit(avatar.outfit);
-    setGenderTab(avatar.outfit.startsWith("f-") ? "mujer" : "hombre");
     setPanelOpen(true);
   }
 
@@ -1162,42 +1234,54 @@ export function ShopScene({
         </button>
       </div>
 
-      {/* Full Wardrobe Modal with Live 3D Outfit Preview (triggered by GTA yellow marker) */}
+      {/* Full Wardrobe Modal with Live 3D Preview (triggered by GTA yellow marker) */}
       {panelOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-          <div className="grid max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#12141b] text-white shadow-2xl md:grid-cols-[1fr_1.2fr] md:overflow-hidden">
-            {/* Left: Live 3D Preview of Selected Outfit */}
-            <div className="relative flex min-h-72 flex-col items-center justify-between bg-gradient-to-b from-[#1d2230] via-[#252b3d] to-[#151822] p-6 md:min-h-[520px]">
-              <div className="flex w-full items-center justify-between">
+          <div className="grid max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#12141b] text-white shadow-2xl md:grid-cols-[1fr_1.25fr] md:overflow-hidden">
+            {/* Left: Live 3D Preview */}
+            <div className="relative flex min-h-72 flex-col items-center justify-between bg-gradient-to-b from-[#1d2230] via-[#252b3d] to-[#151822] p-6 md:min-h-[540px]">
+              <div className="flex w-full items-start justify-between gap-2">
                 <div>
                   <p className="font-mono text-[11px] font-bold tracking-widest uppercase text-[#ffe02e]">
                     SOLAR ORIGINALS · PROBADOR
                   </p>
                   <h2 className="text-2xl font-bold tracking-tight">
-                    {previewSpec.name}
+                    {activeItemTitle}
                   </h2>
                 </div>
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium capitalize">
-                  {previewSpec.gender}
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium">
+                  {CLOTHING_TABS.find((t) => t.id === activeTab)?.icon}{" "}
+                  {CLOTHING_TABS.find((t) => t.id === activeTab)?.label}
                 </span>
               </div>
 
               <div className="h-64 w-full md:h-80">
-                <AvatarPreview avatar={previewAvatar} />
+                <AvatarPreview avatar={avatar} />
               </div>
 
-              <p className="text-center text-xs text-white/75">
-                {previewSpec.description}
-              </p>
+              {/* Equipped 3-piece summary */}
+              <div className="flex w-full flex-wrap items-center justify-center gap-1.5 text-[11px] text-white/80">
+                <span className="rounded-full border border-white/10 bg-white/8 px-2.5 py-1">
+                  👕 {currentTop.name}
+                </span>
+                {!wearingDress && (
+                  <span className="rounded-full border border-white/10 bg-white/8 px-2.5 py-1">
+                    👖 {currentBottom.name}
+                  </span>
+                )}
+                <span className="rounded-full border border-white/10 bg-white/8 px-2.5 py-1">
+                  👟 {currentShoes.name}
+                </span>
+              </div>
             </div>
 
-            {/* Right: Outfit Selector (4 Hombre + 4 Mujer) */}
+            {/* Right: Independent Clothing Selector with Icon Tabs */}
             <div className="flex flex-col overflow-hidden bg-[#161923]">
               <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
                 <div>
-                  <h3 className="text-base font-bold">Selecciona tu estilo</h3>
+                  <h3 className="text-base font-bold">Combina tu ropa</h3>
                   <p className="text-xs text-white/65">
-                    Haz clic en cualquier prenda para ver la vista previa 3D
+                    Elige parte superior, pantalones y zapatos por separado
                   </p>
                 </div>
                 <button
@@ -1210,74 +1294,190 @@ export function ShopScene({
                 </button>
               </div>
 
-              {/* Gender Tabs */}
-              <div className="grid grid-cols-2 gap-2 px-6 pt-4">
-                {(["hombre", "mujer"] as const).map((tab) => {
-                  const active = genderTab === tab;
+              {/* Category Icon Tabs */}
+              <div
+                role="tablist"
+                aria-label="Categorías de ropa"
+                className="grid grid-cols-3 gap-2 px-6 pt-4"
+              >
+                {CLOTHING_TABS.map((tab) => {
+                  const active = activeTab === tab.id;
                   return (
                     <button
-                      key={tab}
+                      key={tab.id}
                       type="button"
-                      onClick={() => setGenderTab(tab)}
-                      className={`h-10 cursor-pointer rounded-xl text-sm font-bold capitalize transition-colors ${
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm ${
                         active
                           ? "bg-[#ffe02e] text-black shadow-md"
                           : "bg-white/10 text-white hover:bg-white/15"
                       }`}
                     >
-                      {tab} (4)
+                      <span aria-hidden="true" className="text-base leading-none">
+                        {tab.icon}
+                      </span>
+                      <span className="truncate">{tab.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                          active ? "bg-black/15 text-black" : "bg-white/10 text-white/75"
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Outfit Cards */}
+              {/* Garment Cards */}
               <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-6">
-                {filteredOutfits.map((outfit) => {
-                  const isPreview = previewOutfit === outfit.id;
-                  const isEquipped = avatar.outfit === outfit.id;
-                  return (
-                    <button
-                      key={outfit.id}
-                      type="button"
-                      onClick={() => {
-                        setPreviewOutfit(outfit.id);
-                        onSelectOutfit(outfit.id);
-                      }}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all ${
-                        isPreview
-                          ? "border-[#ffe02e] bg-white/12 ring-1 ring-[#ffe02e]/60"
-                          : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-white">
-                            {outfit.name}
-                          </span>
-                          {isEquipped && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe02e] px-2 py-0.5 text-[10px] font-bold text-black">
-                              <CheckIcon className="h-3 w-3" /> Equipado
+                {activeTab === "top" &&
+                  TOPS.map((item) => {
+                    const isEquipped = avatar.top === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => selectTop(item.id)}
+                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                          isEquipped
+                            ? "border-[#ffe02e] bg-white/12 ring-1 ring-[#ffe02e]/60"
+                            : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-white">
+                              {item.name}
                             </span>
+                            {isEquipped && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe02e] px-2 py-0.5 text-[10px] font-bold text-black">
+                                <CheckIcon className="h-3 w-3" /> Equipado
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs leading-snug text-white/65">
+                            {item.description}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-col gap-1">
+                          <span
+                            className="h-4 w-8 rounded-md border border-white/20"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span
+                            className="h-3 w-8 rounded-md border border-white/20"
+                            style={{
+                              backgroundColor:
+                                item.sleeveColor ?? item.accentColor,
+                            }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+
+                {activeTab === "bottom" && (
+                  <>
+                    {wearingDress && (
+                      <p className="rounded-xl border border-[#ffe02e]/30 bg-[#ffe02e]/10 px-3.5 py-2 text-xs text-[#ffe875]">
+                        Llevas un vestido puesto. Al elegir un pantalón o falda
+                        cambiaremos automáticamente a tu prenda superior anterior.
+                      </p>
+                    )}
+                    {BOTTOMS.map((item) => {
+                      const isEquipped =
+                        !wearingDress && avatar.bottom === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => selectBottom(item.id)}
+                          className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                            isEquipped
+                              ? "border-[#ffe02e] bg-white/12 ring-1 ring-[#ffe02e]/60"
+                              : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold text-white">
+                                {item.name}
+                              </span>
+                              {isEquipped && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe02e] px-2 py-0.5 text-[10px] font-bold text-black">
+                                  <CheckIcon className="h-3 w-3" /> Equipado
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs leading-snug text-white/65">
+                              {item.description}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 flex-col gap-1">
+                            <span
+                              className="h-4 w-8 rounded-md border border-white/20"
+                              style={{ backgroundColor: item.color }}
+                            />
+                            {item.accentColor && (
+                              <span
+                                className="h-3 w-8 rounded-md border border-white/20"
+                                style={{ backgroundColor: item.accentColor }}
+                              />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+
+                {activeTab === "shoes" &&
+                  SHOES.map((item) => {
+                    const isEquipped = avatar.shoes === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => selectShoes(item.id)}
+                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                          isEquipped
+                            ? "border-[#ffe02e] bg-white/12 ring-1 ring-[#ffe02e]/60"
+                            : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-white">
+                              {item.name}
+                            </span>
+                            {isEquipped && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe02e] px-2 py-0.5 text-[10px] font-bold text-black">
+                                <CheckIcon className="h-3 w-3" /> Equipado
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs leading-snug text-white/65">
+                            {item.description}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-col gap-1">
+                          <span
+                            className="h-4 w-8 rounded-md border border-white/20"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          {item.soleColor && (
+                            <span
+                              className="h-2.5 w-8 rounded-md border border-white/20"
+                              style={{ backgroundColor: item.soleColor }}
+                            />
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs leading-snug text-white/65">
-                          {outfit.description}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-col gap-1">
-                        <span
-                          className="h-4 w-8 rounded-md border border-white/20"
-                          style={{ backgroundColor: outfit.topColor }}
-                        />
-                        <span
-                          className="h-4 w-8 rounded-md border border-white/20"
-                          style={{ backgroundColor: outfit.bottomColor }}
-                        />
-                      </div>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
               </div>
 
               <div className="flex items-center gap-2.5 border-t border-white/10 px-6 py-4">

@@ -28,11 +28,7 @@ import {
   type Player,
 } from "@/lib/office/world";
 import { type Command } from "@/lib/office/commands";
-import {
-  DEFAULT_AVATAR,
-  type AvatarConfig,
-  type OutfitId,
-} from "@/lib/office/avatar";
+import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/office/avatar";
 import { Sky } from "./Sky";
 import { useSgdClock } from "@/components/sgd/clock-controller";
 import type { Snapshot } from "./Scene";
@@ -165,7 +161,7 @@ function Composer({
   );
 }
 
-export function ChristmasOffice({
+export function Office({
   playerId,
   playerName,
   initialAvatar,
@@ -372,8 +368,10 @@ export function ChristmasOffice({
     setReset((n) => n + 1);
   }
 
-  function handleSelectOutfit(outfit: OutfitId) {
-    const next: AvatarConfig = { ...localAvatar, outfit };
+  function handleUpdateClothing(
+    patch: Partial<Pick<AvatarConfig, "top" | "bottom" | "shoes">>,
+  ) {
+    const next: AvatarConfig = { ...localAvatar, ...patch };
     setLocalAvatar(next);
     onAvatarChange?.(next);
     void send({ avatar: next });
@@ -405,8 +403,8 @@ export function ChristmasOffice({
   if (inShop) {
     return (
       <ShopScene
-        avatar={player?.avatar ?? localAvatar}
-        onSelectOutfit={handleSelectOutfit}
+        avatar={localAvatar}
+        onUpdateClothing={handleUpdateClothing}
         onExit={handleExitShop}
       />
     );

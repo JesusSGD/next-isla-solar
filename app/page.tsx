@@ -4,15 +4,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { ChristmasOffice } from "@/components/office/ChristmasOffice";
+import { Office } from "@/components/office/Office";
 import { SgdClock } from "@/components/sgd/SgdClock";
 import {
   DEFAULT_AVATAR,
   EYE_STYLES,
   HAIR_COLORS,
   HAIR_STYLES,
-  OUTFITS,
   SKIN_TONES,
+  STARTER_PRESETS,
+  getTop,
   sanitizeAvatar,
   type AvatarConfig,
 } from "@/lib/office/avatar";
@@ -168,7 +169,7 @@ export default function HomePage() {
 
   if (joined && userEmail) {
     return (
-      <ChristmasOffice
+      <Office
         playerId={joined.id}
         playerName={joined.name}
         initialAvatar={joined.avatar}
@@ -216,8 +217,7 @@ export default function HomePage() {
           </div>
 
           <div className="rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#241e6c] shadow-sm backdrop-blur-sm">
-            {cleanName || "Tu personaje"} ·{" "}
-            {OUTFITS.find((o) => o.id === avatar.outfit)?.name ?? "Urbano"}
+            {cleanName || "Tu personaje"} · {getTop(avatar.top).name}
           </div>
         </div>
 
@@ -553,21 +553,27 @@ export default function HomePage() {
               <span className="text-xs font-semibold tracking-wide text-gray-11 uppercase">
                 Estilo inicial{" "}
                 <span className="font-normal normal-case text-gray-11">
-                  (hay 8 conjuntos en la tienda)
+                  (combina prendas en la tienda)
                 </span>
               </span>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { id: "m-street" as const, label: "Urbano (Hombre)" },
-                  { id: "f-chic" as const, label: "Chic Pastel (Mujer)" },
-                ].map((opt) => {
-                  const active = avatar.outfit === opt.id;
+              <div className="grid grid-cols-3 gap-2">
+                {STARTER_PRESETS.map((opt) => {
+                  const active =
+                    avatar.top === opt.top &&
+                    avatar.bottom === opt.bottom &&
+                    avatar.shoes === opt.shoes;
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => updateAvatar({ outfit: opt.id })}
+                      onClick={() =>
+                        updateAvatar({
+                          top: opt.top,
+                          bottom: opt.bottom,
+                          shoes: opt.shoes,
+                        })
+                      }
                       className={`cursor-pointer rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
                         active
                           ? "border-accent-9 bg-accent-9 text-accent-contrast"
